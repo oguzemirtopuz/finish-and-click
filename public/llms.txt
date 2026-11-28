@@ -1,0 +1,18 @@
+# Finish and Click
+
+> The project management platform that actually moves with your team.
+
+## Core Overview
+- Domain: https://finish-and-click.vercel.app/
+- Category: Productivity / B2B SaaS Work OS
+- Mission: Unified collaborative workspace combining monday.com-style multi-column table views, interactive Kanban boards, real-time team synchronization with Supabase, budget tracking, and custom automation.
+
+## Key Capabilities
+- Multi-View Task Management: Dynamic table and Kanban board synchronised in real time.
+- Real-time Collaboration: Multi-user live updates powered by Supabase Realtime & PostgreSQL.
+- Budget & Resource Tracking: Integrated project costs, deadlines, and milestones.
+- Role-Based Access Control: Granular project and workspace permission layers.
+
+## Canonical Links
+- Web App: https://finish-and-click.vercel.app/
+- Source Code: https://github.com/oguzemirtopuz/finish-and-click
