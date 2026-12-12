@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { Task, TaskGroup, Workspace, Profile } from '../types/db'
+import type { Task, TaskGroup, Workspace, Profile, TaskUserStatus } from '../types/db'
 
 export type ViewMode = 'table' | 'kanban'
 
@@ -39,6 +39,7 @@ interface BoardStore {
   commentCounts: Record<string, number>
   isMobileSidebarOpen: boolean
   currentUserId: string | null
+  taskUserStatuses: TaskUserStatus[]
 
   setCurrentUserId: (id: string | null) => void
   setWorkspaces: (ws: Workspace[]) => void
@@ -46,6 +47,9 @@ interface BoardStore {
   setGroups: (groups: TaskGroup[]) => void
   setTasks: (tasks: Task[]) => void
   setMembers: (m: Profile[]) => void
+  setTaskUserStatuses: (statuses: TaskUserStatus[]) => void
+  upsertTaskUserStatus: (item: TaskUserStatus) => void
+  removeTaskUserStatus: (id: string) => void
   upsertTask: (task: Task) => void
   toggleCollapse: (groupId: string) => void
   setViewMode: (v: ViewMode) => void
@@ -75,6 +79,7 @@ export const useBoardStore = create<BoardStore>()(
       commentCounts: {},
       isMobileSidebarOpen: false,
       currentUserId: null,
+      taskUserStatuses: [],
 
       setCurrentUserId: (id) => set({ currentUserId: id }),
       setWorkspaces: (workspaces) => set({ workspaces }),
@@ -82,6 +87,21 @@ export const useBoardStore = create<BoardStore>()(
       setGroups: (groups) => set({ groups }),
       setTasks: (tasks) => set({ tasks }),
       setMembers: (members) => set({ members }),
+      setTaskUserStatuses: (taskUserStatuses) => set({ taskUserStatuses }),
+      upsertTaskUserStatus: (item) =>
+        set((state) => {
+          const idx = state.taskUserStatuses.findIndex(
+            (s) => s.id === item.id || (s.task_id === item.task_id && s.user_id === item.user_id)
+          )
+          if (idx === -1) return { taskUserStatuses: [...state.taskUserStatuses, item] }
+          const updated = [...state.taskUserStatuses]
+          updated[idx] = item
+          return { taskUserStatuses: updated }
+        }),
+      removeTaskUserStatus: (id) =>
+        set((state) => ({
+          taskUserStatuses: state.taskUserStatuses.filter((s) => s.id !== id),
+        })),
       setSorting: (sortColumn, sortDirection) => set({ sortColumn, sortDirection }),
       setSelectedTaskId: (id) => set({ selectedTaskId: id }),
       setCommentCount: (taskId, count) =>

@@ -1,7 +1,13 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Calendar, Star, Trash2 } from 'lucide-react'
+import { Calendar, Star, Trash2, Users } from 'lucide-react'
 import { useBoardStore } from '../../lib/store'
+import {
+  getEffectiveTaskProgress,
+  getEffectiveTaskStatus,
+  getTaskCompletionSummary,
+  isSharedWorkspace,
+} from '../../lib/taskStatus'
 import { cn } from '../../lib/utils'
 import type { Task, Profile } from '../../types/db'
 import { STATUS_CONFIG } from '../cells/StatusCell'
@@ -21,13 +27,19 @@ interface Props {
 
 export function KanbanCard({ task, overlay }: Props) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id })
+  const { workspaces, activeWorkspaceId, currentUserId, taskUserStatuses, members, tasks } = useBoardStore()
+  const shared = isSharedWorkspace(workspaces, activeWorkspaceId)
+  const subtasks = tasks.filter((t) => t.parent_id === task.id)
+  const effectiveStatus = getEffectiveTaskStatus(task, shared, currentUserId, taskUserStatuses)
+  const effectiveProgress = getEffectiveTaskProgress(task, subtasks, shared, currentUserId, taskUserStatuses)
+  const completionSummary = shared ? getTaskCompletionSummary(task.id, members, taskUserStatuses) : null
 
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
   }
 
-  const statusCfg = STATUS_CONFIG[task.status as keyof typeof STATUS_CONFIG] ?? STATUS_CONFIG.todo
+  const statusCfg = STATUS_CONFIG[effectiveStatus as keyof typeof STATUS_CONFIG] ?? STATUS_CONFIG.todo
   const start = fmt(task.start_date)
   const end   = fmt(task.end_date)
 
@@ -81,18 +93,18 @@ export function KanbanCard({ task, overlay }: Props) {
         )}
 
         {/* Progress */}
-        {task.progress > 0 && (
+        {effectiveProgress > 0 && (
           <div className="flex items-center gap-1">
             <div className="w-12 h-1 bg-[#20263c] rounded-full overflow-hidden">
               <div
                 className="h-full rounded-full"
                 style={{
-                  width: `${task.progress}%`,
-                  background: task.progress === 100 ? '#00c875' : '#0073ea',
+                  width: `${effectiveProgress}%`,
+                  background: effectiveProgress === 100 ? '#00c875' : '#0073ea',
                 }}
               />
             </div>
-            <span className="text-[10px] text-gray-400">{task.progress}%</span>
+            <span className="text-[10px] text-gray-400">{effectiveProgress}%</span>
           </div>
         )}
       </div>
@@ -123,6 +135,20 @@ export function KanbanCard({ task, overlay }: Props) {
             </div>
           )
         })()}
+
+        {completionSummary && completionSummary.totalCount > 0 && (
+          <div
+            className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#20263c] border border-[#2C334A] text-[10px] text-gray-300 font-medium"
+            title={`Tamamlayanlar: ${
+              completionSummary.completedMembers.length > 0
+                ? completionSummary.completedMembers.map((m) => m.member.full_name || m.member.email).join(', ')
+                : 'Henüz yok'
+            }`}
+          >
+            <Users size={10} className="text-emerald-400" />
+            <span>{completionSummary.completedCount}/{completionSummary.totalCount}</span>
+          </div>
+        )}
 
         {task.rating != null && task.rating > 0 && (
           <div className="flex items-center gap-0.5">

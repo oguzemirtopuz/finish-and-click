@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
-import { supabase, fetchWorkspaces, fetchGroups, fetchTasks, insertWorkspace, fetchWorkspaceMembers, fetchWorkspaceCommentCounts } from '../lib/supabase'
+import { supabase, fetchWorkspaces, fetchGroups, fetchTasks, insertWorkspace, fetchWorkspaceMembers, fetchWorkspaceCommentCounts, fetchTaskUserStatuses } from '../lib/supabase'
 import { useBoardStore } from '../lib/store'
-import type { Task } from '../types/db'
+import type { Task, TaskUserStatus } from '../types/db'
 import { toast } from 'sonner'
 
 export function useBoard() {
   const {
+    workspaces,
     activeWorkspaceId,
     setWorkspaces,
     setActiveWorkspace,
@@ -14,7 +15,10 @@ export function useBoard() {
     upsertTask,
     setMembers,
     setCommentCounts,
+    setTaskUserStatuses,
   } = useBoardStore()
+
+  const activeWsType = workspaces.find(w => w.id === activeWorkspaceId)?.type
 
   // Fetch the workspace list on initial load
   useEffect(() => {
@@ -56,19 +60,23 @@ export function useBoard() {
   // Reload groups, tasks, and members when the active workspace changes
   useEffect(() => {
     if (!activeWorkspaceId) return
-    
+
+    const isShared = activeWsType === 'shared'
+
     Promise.all([
       fetchGroups(activeWorkspaceId),
       fetchTasks(activeWorkspaceId),
       fetchWorkspaceMembers(activeWorkspaceId),
-      fetchWorkspaceCommentCounts(activeWorkspaceId)
-    ]).then(([groups, tasks, members, counts]) => {
+      fetchWorkspaceCommentCounts(activeWorkspaceId),
+      isShared ? fetchTaskUserStatuses(activeWorkspaceId) : Promise.resolve([])
+    ]).then(([groups, tasks, members, counts, userStatuses]) => {
       setGroups(groups)
       setTasks(tasks)
       setMembers(members)
       setCommentCounts(counts)
+      setTaskUserStatuses(userStatuses)
     })
-  }, [activeWorkspaceId])
+  }, [activeWorkspaceId, activeWsType])
 
   // ── Realtime ─────────────────────────────────────────────
   useEffect(() => {
@@ -257,6 +265,29 @@ export function useBoard() {
             if (store.tasks.some(t => t.id === taskId)) {
               counts[taskId] = Math.max(0, (counts[taskId] || 1) - 1)
               store.setCommentCounts(counts)
+            }
+          }
+        }
+      )
+
+      // Ortak çalışma alanı kişi bazlı durum değişiklikleri
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'task_user_statuses' },
+        (payload) => {
+          const store = useBoardStore.getState()
+          const activeWs = store.workspaces.find(w => w.id === store.activeWorkspaceId)
+          if (activeWs?.type !== 'shared') return
+
+          if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+            const row = payload.new as TaskUserStatus
+            if (store.tasks.some(t => t.id === row.task_id)) {
+              store.upsertTaskUserStatus(row)
+            }
+          } else if (payload.eventType === 'DELETE') {
+            const oldId = (payload.old as any)?.id
+            if (oldId) {
+              store.removeTaskUserStatus(oldId)
             }
           }
         }

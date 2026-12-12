@@ -1,5 +1,10 @@
 import type { Task } from '../../types/db'
-import type { ColumnDef } from '../../lib/store'
+import { useBoardStore, type ColumnDef } from '../../lib/store'
+import {
+  getEffectiveTaskProgress,
+  getEffectiveTaskStatus,
+  isSharedWorkspace,
+} from '../../lib/taskStatus'
 import { STRIPE_W, CHECKBOX_W, GRIP_W } from './columns'
 import { STATUS_CONFIG } from '../cells/StatusCell'
 
@@ -10,18 +15,30 @@ interface Props {
 }
 
 export function SummaryRow({ tasks, columns, groupColor }: Props) {
+  const { workspaces, activeWorkspaceId, currentUserId, taskUserStatuses, tasks: allTasks } = useBoardStore()
+  const shared = isSharedWorkspace(workspaces, activeWorkspaceId)
   const root = tasks.filter((t) => t.parent_id === null)
   if (root.length === 0) return null
 
   const totalBudget = root.reduce((s, t) => s + (t.numeric_value ?? 0), 0)
-  const avgProgress = root.length ? Math.round(root.reduce((s, t) => s + t.progress, 0) / root.length) : 0
+  const avgProgress = root.length
+    ? Math.round(
+        root.reduce((s, t) => {
+          const subs = allTasks.filter((st) => st.parent_id === t.id)
+          return s + getEffectiveTaskProgress(t, subs, shared, currentUserId, taskUserStatuses)
+        }, 0) / root.length
+      )
+    : 0
   const avgRating = root.filter((t) => t.rating).length
     ? Math.round(root.reduce((s, t) => s + (t.rating ?? 0), 0) / root.filter((t) => t.rating).length * 10) / 10
     : null
 
   // Status distribution
   const statusMap: Record<string, number> = {}
-  root.forEach((t) => { statusMap[t.status] = (statusMap[t.status] ?? 0) + 1 })
+  root.forEach((t) => {
+    const st = getEffectiveTaskStatus(t, shared, currentUserId, taskUserStatuses)
+    statusMap[st] = (statusMap[st] ?? 0) + 1
+  })
 
   const visibleCols = columns.filter((c) => c.visible)
 

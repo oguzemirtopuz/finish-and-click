@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react'
-import { X, Calendar, MessageSquare, CheckCircle2, User, Hash } from 'lucide-react'
+import { X, Calendar, MessageSquare, CheckCircle2, User, Hash, Users, Clock } from 'lucide-react'
 import { useBoardStore } from '../../lib/store'
 import { supabase, updateTask, fetchProfileEmail } from '../../lib/supabase'
+import {
+  getEffectiveTaskStatus,
+  getTaskCompletionSummary,
+  isSharedWorkspace,
+} from '../../lib/taskStatus'
+import { STATUS_CONFIG } from '../cells/StatusCell'
 import { toast } from 'sonner'
 import { cn } from '../../lib/utils'
 import { TaskComments } from './TaskComments'
@@ -37,10 +43,13 @@ function formatActivityTime(isoString?: string | null): string {
 }
 
 export function TaskDetailSidebar() {
-  const { selectedTaskId, setSelectedTaskId, tasks, upsertTask, members, workspaces, activeWorkspaceId, currentUserId } = useBoardStore()
+  const { selectedTaskId, setSelectedTaskId, tasks, upsertTask, members, workspaces, activeWorkspaceId, currentUserId, taskUserStatuses } = useBoardStore()
   const task = tasks.find(t => t.id === selectedTaskId)
   const activeWorkspace = workspaces.find(w => w.id === activeWorkspaceId)
   const isPersonalWorkspace = activeWorkspace?.type === 'personal'
+  const shared = isSharedWorkspace(workspaces, activeWorkspaceId)
+  const effectiveStatus = task ? getEffectiveTaskStatus(task, shared, currentUserId, taskUserStatuses) : 'todo'
+  const completionSummary = task && shared ? getTaskCompletionSummary(task.id, members, taskUserStatuses) : null
 
   // Kullanıcı kimliğini güvenilir şekilde al (store + async fallback)
   const [resolvedUserId, setResolvedUserId] = useState<string | null>(currentUserId)
@@ -214,8 +223,12 @@ export function TaskDetailSidebar() {
                     <CheckCircle2 size={14} />
                     <span>Status</span>
                 </div>
-                <div className="text-sm font-medium text-white flex items-center gap-2 capitalize">
-                    {task?.status === 'done' ? 'Done' : task?.status === 'in_progress' ? 'In Progress' : 'Waiting'}
+                <div className="text-sm font-medium text-white flex items-center gap-2">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ background: STATUS_CONFIG[effectiveStatus]?.bg ?? '#c4c4c4' }}
+                    />
+                    {STATUS_CONFIG[effectiveStatus]?.label ?? 'To Do'}
                 </div>
             </div>
             <div className="bg-[#252836] p-4 rounded-xl border border-[#2D313E]">
@@ -232,6 +245,57 @@ export function TaskDetailSidebar() {
                 </div>
             </div>
           </div>
+
+          {/* Ortak Çalışma Alanı: Kişi Bazlı Tamamlama Durumu */}
+          {shared && completionSummary && completionSummary.totalCount > 0 && (
+            <div className="bg-[#252836] p-4 rounded-xl border border-[#2D313E] space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-xs font-semibold text-gray-300">
+                  <Users size={14} className="text-blue-400" />
+                  <span>Grup Tamamlama Durumu</span>
+                </div>
+                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#1A1D2B] text-emerald-400 border border-[#2D313E]">
+                  {completionSummary.completedCount} / {completionSummary.totalCount} Tamamladı
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {completionSummary.completedMembers.map(({ member }) => (
+                  <div
+                    key={member.id}
+                    className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs"
+                  >
+                    <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />
+                    <span className="text-emerald-100 truncate flex-1 font-medium">
+                      {member.full_name || member.email}
+                    </span>
+                    <span className="text-[10px] text-emerald-400 shrink-0">Tamamladı</span>
+                  </div>
+                ))}
+
+                {completionSummary.pendingMembers.map(({ member, status }) => {
+                  const cfg = STATUS_CONFIG[status] ?? STATUS_CONFIG.todo
+                  return (
+                    <div
+                      key={member.id}
+                      className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-[#1A1D2B] border border-[#2D313E] text-xs"
+                    >
+                      <Clock size={14} className="text-gray-400 shrink-0" />
+                      <span className="text-gray-300 truncate flex-1">
+                        {member.full_name || member.email}
+                      </span>
+                      <span
+                        className="text-[10px] px-1.5 py-0.5 rounded text-white font-medium shrink-0"
+                        style={{ background: cfg.bg }}
+                      >
+                        {cfg.label}
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Comments Section */}
           <div className="flex-1 min-h-[400px]">

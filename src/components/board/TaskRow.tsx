@@ -1,9 +1,16 @@
 import { useState } from 'react'
 import { ChevronRight, Pencil, Trash2, Plus, MessageSquare, ExternalLink, GripVertical } from 'lucide-react'
 import type { Task } from '../../types/db'
-import { supabase, updateTask, deleteTask, recalculateProgress, insertTask, markSubtasksDone } from '../../lib/supabase'
+import { supabase, updateTask, deleteTask, recalculateProgress, insertTask } from '../../lib/supabase'
 import { toast } from 'sonner'
 import { useBoardStore, type ColumnDef } from '../../lib/store'
+import {
+  getEffectiveTaskProgress,
+  getEffectiveTaskStatus,
+  getTaskCompletionSummary,
+  isSharedWorkspace,
+  updateTaskStatusForContext,
+} from '../../lib/taskStatus'
 import { StatusCell } from '../cells/StatusCell'
 import { TimelineCell } from '../cells/TimelineCell'
 import { RatingCell } from '../cells/RatingCell'
@@ -27,7 +34,11 @@ interface Props {
 }
 
 export function TaskRow({ task, subtasks, groupColor, columns }: Props) {
-  const { upsertTask, setSelectedTaskId, commentCounts, workspaces, activeWorkspaceId, groups, tasks, setTasks } = useBoardStore()
+  const { upsertTask, setSelectedTaskId, commentCounts, workspaces, activeWorkspaceId, groups, tasks, setTasks, members, currentUserId, taskUserStatuses } = useBoardStore()
+  const shared = isSharedWorkspace(workspaces, activeWorkspaceId)
+  const effectiveStatus = getEffectiveTaskStatus(task, shared, currentUserId, taskUserStatuses)
+  const effectiveProgress = getEffectiveTaskProgress(task, subtasks, shared, currentUserId, taskUserStatuses)
+  const completionSummary = shared ? getTaskCompletionSummary(task.id, members, taskUserStatuses) : null
   const hasNote = !!(task.notes && task.notes.trim()) || (commentCounts[task.id] ?? 0) > 0
   const [expanded, setExpanded] = useState(false)
   const [title, setTitle] = useState(task.title)
@@ -176,28 +187,10 @@ export function TaskRow({ task, subtasks, groupColor, columns }: Props) {
 
 
   async function handleStatus(status: string) {
-    const isDone = status === 'done';
-    let newProgress = task.progress;
-    if (isDone) {
-      newProgress = 100;
-    } else {
-      if (subtasks && subtasks.length > 0) {
-        const doneCount = subtasks.filter(s => s.status === 'done').length;
-        newProgress = Math.round((doneCount / subtasks.length) * 100);
-      } else {
-        newProgress = 0;
-      }
-    }
-    upsertTask({ ...task, status: status as Task['status'], progress: newProgress });
-    await updateTask(task.id, { status: status as Task['status'], progress: newProgress });
-    if (isDone && subtasks.length > 0) {
-      subtasks.forEach(sub => {
-        upsertTask({ ...sub, status: 'done', progress: 100 });
-      });
-      await markSubtasksDone(task.id);
-    }
-    if (task.parent_id) {
-      await recalculateProgress(task.parent_id);
+    try {
+      await updateTaskStatusForContext(task, status as Task['status'], subtasks)
+    } catch (err: any) {
+      toast.error('Durum güncellenemedi: ' + (err?.message || 'Bilinmeyen hata'))
     }
   }
   async function commitTitle() {
@@ -252,7 +245,11 @@ export function TaskRow({ task, subtasks, groupColor, columns }: Props) {
       case 'status':
         return (
           <div className="flex items-center justify-center w-full h-full">
-            <StatusCell value={task.status} onChange={handleStatus} />
+            <StatusCell
+              value={effectiveStatus}
+              onChange={handleStatus}
+              completionSummary={completionSummary}
+            />
           </div>
         )
       case 'assignee':
@@ -280,7 +277,7 @@ export function TaskRow({ task, subtasks, groupColor, columns }: Props) {
       case 'progress':
         return (
           <div className="flex items-center justify-center w-full">
-            <ProgressCell value={task.progress} />
+            <ProgressCell value={effectiveProgress} />
           </div>
         )
       case 'rating':

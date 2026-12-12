@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import type { Workspace, TaskGroup, Task, ActivityLog, TaskComment, Profile } from '../types/db'
+import type { Workspace, TaskGroup, Task, ActivityLog, TaskComment, Profile, TaskStatus, TaskUserStatus } from '../types/db'
 
 // ============================================================
 // Supabase Client
@@ -760,4 +760,83 @@ export async function fetchProfileEmail(userId: string): Promise<string | null> 
   }
 
   return null
+}
+
+/** Ortak çalışma alanındaki tüm görevlerin kişi bazlı durumlarını çeker */
+export async function fetchTaskUserStatuses(workspaceId: string): Promise<TaskUserStatus[]> {
+  const { data, error } = await supabase
+    .from('task_user_statuses')
+    .select(`
+      id,
+      task_id,
+      user_id,
+      status,
+      updated_at,
+      tasks!inner(
+        group_id,
+        task_groups!inner(workspace_id)
+      )
+    `)
+    .eq('tasks.task_groups.workspace_id', workspaceId)
+
+  if (error) {
+    console.warn('fetchTaskUserStatuses warning:', error.message)
+    return []
+  }
+
+  return (data ?? []).map((row: any) => ({
+    id: row.id,
+    task_id: row.task_id,
+    user_id: row.user_id,
+    status: row.status as TaskStatus,
+    updated_at: row.updated_at,
+  }))
+}
+
+/** Kullanıcının bir görevdeki kendi durumunu ekler veya günceller */
+export async function upsertTaskUserStatusDb(
+  taskId: string,
+  userId: string,
+  status: TaskStatus
+): Promise<TaskUserStatus> {
+  const { data, error } = await supabase
+    .from('task_user_statuses')
+    .upsert(
+      {
+        task_id: taskId,
+        user_id: userId,
+        status,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'task_id,user_id' }
+    )
+    .select('id, task_id, user_id, status, updated_at')
+    .single()
+
+  if (error) throw error
+  return data as TaskUserStatus
+}
+
+/** Bir kullanıcının birden fazla alt görevdeki durumunu topluca günceller */
+export async function markSubtasksUserStatusDb(
+  subtaskIds: string[],
+  userId: string,
+  status: TaskStatus
+): Promise<TaskUserStatus[]> {
+  if (subtaskIds.length === 0) return []
+  const now = new Date().toISOString()
+  const rows = subtaskIds.map((taskId) => ({
+    task_id: taskId,
+    user_id: userId,
+    status,
+    updated_at: now,
+  }))
+
+  const { data, error } = await supabase
+    .from('task_user_statuses')
+    .upsert(rows, { onConflict: 'task_id,user_id' })
+    .select('id, task_id, user_id, status, updated_at')
+
+  if (error) throw error
+  return (data ?? []) as TaskUserStatus[]
 }

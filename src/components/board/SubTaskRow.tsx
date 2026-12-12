@@ -4,6 +4,13 @@ import type { Task } from '../../types/db'
 import { updateTask, deleteTask, recalculateProgress } from '../../lib/supabase'
 import { toast } from 'sonner'
 import { useBoardStore } from '../../lib/store'
+import {
+  getEffectiveTaskProgress,
+  getEffectiveTaskStatus,
+  getTaskCompletionSummary,
+  isSharedWorkspace,
+  updateTaskStatusForContext,
+} from '../../lib/taskStatus'
 import { StatusCell } from '../cells/StatusCell'
 import { PriorityCell } from '../cells/PriorityCell'
 import { ProgressCell } from '../cells/ProgressCell'
@@ -20,7 +27,11 @@ interface Props {
 }
 
 export function SubTaskRow({ task, isLast }: Props) {
-  const { upsertTask, columns, setSelectedTaskId, commentCounts, workspaces, activeWorkspaceId, groups, tasks, setTasks } = useBoardStore()
+  const { upsertTask, columns, setSelectedTaskId, commentCounts, workspaces, activeWorkspaceId, groups, tasks, setTasks, members, currentUserId, taskUserStatuses } = useBoardStore()
+  const shared = isSharedWorkspace(workspaces, activeWorkspaceId)
+  const effectiveStatus = getEffectiveTaskStatus(task, shared, currentUserId, taskUserStatuses)
+  const effectiveProgress = getEffectiveTaskProgress(task, [], shared, currentUserId, taskUserStatuses)
+  const completionSummary = shared ? getTaskCompletionSummary(task.id, members, taskUserStatuses) : null
   const hasNote = !!(task.notes && task.notes.trim()) || (commentCounts[task.id] ?? 0) > 0
   const [title, setTitle] = useState(task.title)
   const [editingTitle, setEditingTitle] = useState(false)
@@ -117,20 +128,18 @@ export function SubTaskRow({ task, isLast }: Props) {
   }
 
   async function update<K extends keyof Task>(field: K, value: Task[K]) {
+    if (field === 'status') {
+      try {
+        await updateTaskStatusForContext(task, value as Task['status'])
+      } catch (err: any) {
+        toast.error('Durum güncellenemedi: ' + (err?.message || 'Bilinmeyen hata'))
+      }
+      return
+    }
+
     const updated = { ...task, [field]: value }
     upsertTask(updated)
     await updateTask(task.id, { [field]: value } as Partial<Task>)
-
-    if (field === 'status' && task.parent_id) {
-      const store = useBoardStore.getState()
-      const siblings = store.tasks.filter(t => t.parent_id === task.parent_id)
-      const merged = siblings.map(t => t.id === task.id ? updated : t)
-      const done = merged.filter(t => t.status === 'done').length
-      const progress = merged.length > 0 ? Math.round((done / merged.length) * 100) : 0
-      const parent = store.tasks.find(t => t.id === task.parent_id)
-      if (parent) upsertTask({ ...parent, progress })
-      await recalculateProgress(task.parent_id)
-    }
   }
 
   async function commitTitle() {
@@ -179,8 +188,8 @@ export function SubTaskRow({ task, isLast }: Props) {
               <input
                 type="checkbox"
                 className="accent-blue-600 cursor-pointer w-3 h-3"
-                checked={task.status === 'done'}
-                onChange={() => update('status', task.status === 'done' ? 'todo' : 'done')}
+                checked={effectiveStatus === 'done'}
+                onChange={() => update('status', effectiveStatus === 'done' ? 'todo' : 'done')}
               />
             </div>
           </div>
@@ -201,7 +210,7 @@ export function SubTaskRow({ task, isLast }: Props) {
                 onDoubleClick={() => setEditingTitle(true)}
                 onClick={() => setSelectedTaskId(task.id)}
                 className="flex-1 text-xs text-gray-400 truncate cursor-pointer hover:text-blue-400 transition-colors group-hover/subtask:text-white"
-                style={{ textDecoration: task.status === 'done' ? 'line-through' : 'none' }}
+                style={{ textDecoration: effectiveStatus === 'done' ? 'line-through' : 'none' }}
               >
                 {task.title}
               </span>
@@ -307,9 +316,15 @@ export function SubTaskRow({ task, isLast }: Props) {
 
         {columns.filter((c) => c.visible && c.id !== 'title').map((col) => {
           let content = null
-          if (col.id === 'status') content = <StatusCell value={task.status} onChange={(v) => update('status', v as Task['status'])} />
+          if (col.id === 'status') content = (
+            <StatusCell
+              value={effectiveStatus}
+              onChange={(v) => update('status', v as Task['status'])}
+              completionSummary={completionSummary}
+            />
+          )
           if (col.id === 'priority') content = <PriorityCell value={task.priority} onChange={(v) => update('priority', v as Task['priority'])} />
-          if (col.id === 'progress') content = <ProgressCell value={task.progress} />
+          if (col.id === 'progress') content = <ProgressCell value={effectiveProgress} />
           if (col.id === 'assignee') content = <ResponsibleCell value={task.assigned_to} onChange={(v) => update('assigned_to', v)} />
           if (col.id === 'notes') content = (
             <button

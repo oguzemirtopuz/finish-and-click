@@ -10,6 +10,14 @@ export type TaskStatus =
   | 'waiting'
   | 'test'
 
+export interface TaskUserStatus {
+  id: string
+  task_id: string
+  user_id: string
+  status: TaskStatus
+  updated_at: string
+}
+
 export interface Workspace {
   id: string
   name: string

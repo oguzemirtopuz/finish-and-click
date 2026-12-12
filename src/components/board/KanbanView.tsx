@@ -5,18 +5,24 @@ import {
 } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useBoardStore } from '../../lib/store'
-import { updateTask } from '../../lib/supabase'
+import {
+  getEffectiveTaskStatus,
+  isSharedWorkspace,
+  updateTaskStatusForContext,
+} from '../../lib/taskStatus'
 import { STATUS_CONFIG } from '../cells/StatusCell'
 import { KanbanCard } from './KanbanCard'
 import type { Task } from '../../types/db'
 import { Plus } from 'lucide-react'
+import { toast } from 'sonner'
 
 type StatusKey = keyof typeof STATUS_CONFIG
 const COLUMNS: StatusKey[] = ['todo', 'in_progress', 'test', 'done', 'stuck', 'waiting']
 
 export function KanbanView() {
-  const { tasks, upsertTask } = useBoardStore()
+  const { tasks, workspaces, activeWorkspaceId, currentUserId, taskUserStatuses } = useBoardStore()
   const [activeTask, setActiveTask] = useState<Task | null>(null)
+  const shared = isSharedWorkspace(workspaces, activeWorkspaceId)
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -27,7 +33,9 @@ export function KanbanView() {
   const rootTasks = tasks.filter((t) => t.parent_id === null)
 
   function tasksByStatus(status: string) {
-    return rootTasks.filter((t) => t.status === status)
+    return rootTasks.filter(
+      (t) => getEffectiveTaskStatus(t, shared, currentUserId, taskUserStatuses) === status
+    )
   }
 
   function onDragStart(e: DragStartEvent) {
@@ -42,15 +50,24 @@ export function KanbanView() {
     const task = tasks.find((t) => t.id === active.id)
     if (!task) return
 
+    const currentStatus = getEffectiveTaskStatus(task, shared, currentUserId, taskUserStatuses)
+
     // over.id is a column id (status name) or another card id
+    const overTask = tasks.find((t) => t.id === over.id)
     const newStatus = COLUMNS.includes(over.id as StatusKey)
       ? (over.id as StatusKey)
-      : tasks.find((t) => t.id === over.id)?.status
+      : overTask
+        ? (getEffectiveTaskStatus(overTask, shared, currentUserId, taskUserStatuses) as StatusKey)
+        : undefined
 
-    if (!newStatus || newStatus === task.status) return
+    if (!newStatus || newStatus === currentStatus) return
 
-    upsertTask({ ...task, status: newStatus })
-    await updateTask(task.id, { status: newStatus })
+    const subtasks = tasks.filter((t) => t.parent_id === task.id)
+    try {
+      await updateTaskStatusForContext(task, newStatus, subtasks)
+    } catch (err: any) {
+      toast.error('Durum güncellenemedi: ' + (err?.message || 'Bilinmeyen hata'))
+    }
   }
 
   return (
