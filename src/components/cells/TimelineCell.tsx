@@ -23,11 +23,16 @@ export function TimelineCell({ startDate, endDate, onChange }: Props) {
     const label = startDate && endDate
       ? `${fmt(startDate)} → ${fmt(endDate)}`
       : startDate ? fmt(startDate)
+      : endDate ? fmt(endDate)
       : '—'
 
     return (
       <button
-        onClick={() => setEditing(true)}
+        onClick={() => {
+          setLocalStart(startDate ?? '')
+          setLocalEnd(endDate ?? '')
+          setEditing(true)
+        }}
         className="flex items-center justify-center gap-1 text-xs text-gray-500 hover:text-blue-600 transition-colors w-full px-1"
       >
         <Calendar size={12} className="flex-shrink-0" />
