@@ -81,7 +81,7 @@ function App() {
         >
           <X size={20} />
         </button>
-        <Sidebar />
+        <Sidebar isMobile />
       </div>
 
       <div className="flex-1 flex flex-col overflow-hidden min-w-0 relative" style={{ background: '#181b34' }}>

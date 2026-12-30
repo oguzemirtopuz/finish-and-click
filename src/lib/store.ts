@@ -38,6 +38,8 @@ interface BoardStore {
   selectedTaskId: string | null
   commentCounts: Record<string, number>
   isMobileSidebarOpen: boolean
+  isSidebarCollapsed: boolean
+  sidebarWidth: number
   currentUserId: string | null
   taskUserStatuses: TaskUserStatus[]
 
@@ -60,6 +62,9 @@ interface BoardStore {
   setCommentCount: (taskId: string, count: number) => void
   setCommentCounts: (counts: Record<string, number>) => void
   setMobileSidebarOpen: (open: boolean) => void
+  toggleSidebarCollapsed: () => void
+  setSidebarCollapsed: (collapsed: boolean) => void
+  setSidebarWidth: (width: number) => void
 }
 
 export const useBoardStore = create<BoardStore>()(
@@ -78,6 +83,8 @@ export const useBoardStore = create<BoardStore>()(
       selectedTaskId: null,
       commentCounts: {},
       isMobileSidebarOpen: false,
+      isSidebarCollapsed: false,
+      sidebarWidth: 220,
       currentUserId: null,
       taskUserStatuses: [],
 
@@ -108,6 +115,9 @@ export const useBoardStore = create<BoardStore>()(
         set((state) => ({ commentCounts: { ...state.commentCounts, [taskId]: count } })),
       setCommentCounts: (counts) => set({ commentCounts: counts }),
       setMobileSidebarOpen: (open) => set({ isMobileSidebarOpen: open }),
+      toggleSidebarCollapsed: () => set((state) => ({ isSidebarCollapsed: !state.isSidebarCollapsed })),
+      setSidebarCollapsed: (collapsed) => set({ isSidebarCollapsed: collapsed }),
+      setSidebarWidth: (width) => set({ sidebarWidth: Math.min(380, Math.max(180, width)) }),
 
       upsertTask: (task) =>
         set((state) => {
@@ -145,6 +155,8 @@ export const useBoardStore = create<BoardStore>()(
         viewMode: s.viewMode,
         columns: s.columns,
         activeWorkspaceId: s.activeWorkspaceId,
+        isSidebarCollapsed: s.isSidebarCollapsed,
+        sidebarWidth: s.sidebarWidth,
       }),
       merge: (persisted: any, current) => {
         const storedCols: ColumnDef[] = persisted?.columns ?? []
@@ -152,12 +164,19 @@ export const useBoardStore = create<BoardStore>()(
           const stored = storedCols.find((c) => c.id === def.id)
           return stored ? { ...def, visible: stored.visible, width: stored.width } : def
         })
+        const rawWidth = persisted?.sidebarWidth
+        const sidebarWidth =
+          typeof rawWidth === 'number' && Number.isFinite(rawWidth)
+            ? Math.min(380, Math.max(180, rawWidth))
+            : current.sidebarWidth
         return {
           ...current,
           ...(persisted ?? {}),
           columns: mergedCols,
           viewMode: persisted?.viewMode ?? current.viewMode,
           activeWorkspaceId: persisted?.activeWorkspaceId ?? current.activeWorkspaceId,
+          isSidebarCollapsed: persisted?.isSidebarCollapsed ?? current.isSidebarCollapsed,
+          sidebarWidth,
         }
       },
     }
