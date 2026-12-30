@@ -45,6 +45,7 @@ Every switch costs 23 minutes of focus time. Every disconnected tool creates ver
 - **Enterprise security:** Row Level Security policies at the PostgreSQL level — no user can access workspace data they weren't explicitly invited to
 - **Drag-and-drop everything:** Task groups, rows, and Kanban cards all support fluid DnD with micro-animations
 - **Subtasks with rollup:** Parent task completion percentage auto-calculates from child subtask states
+- **Automated email notifications:** Instant status-change emails plus daily scheduled deadline reminders 1 day before a task's due date (`end_date`)
 - **One-command setup:** Database schema, RLS policies, and invitation functions are deployed with a single SQL file
 
 ---
@@ -77,6 +78,13 @@ Switch to **Kanban view** with one click — all data renders as draggable cards
 - **Comments:** Real-time team discussion with file references inside task detail panels
 - **DnD Kit:** Fluid drag-and-drop for groups, rows, and Kanban cards with animations
 
+### 🔔 Automated Email Notifications & Deadline Reminders
+- **Status Change Alerts:** PostgreSQL trigger (`pg_net`) invokes the `send-status-email` Supabase Edge Function via Resend whenever a task's status changes.
+- **1-Day-Before Deadline Reminders:** Daily `pg_cron` job (`06:00 UTC` / `09:00 Europe/Istanbul`) triggers `send-deadline-reminders` for tasks whose `end_date` is tomorrow.
+- **Personal & Shared Workspace Aware:** In personal workspaces, completed tasks (`status = 'done'`) are skipped. In shared workspaces, members who already marked the task `done` in `task_user_statuses` are skipped while remaining members still receive the reminder.
+- **Deduplication Guard:** `task_reminder_logs` enforces a unique `(task_id, recipient_email, target_date)` constraint so retries never send duplicate emails.
+- **Dry-Run Support:** Supports optional `target_date` and `dry_run: true` payloads for safe preview testing.
+
 ### 🛡️ Row Level Security (RLS)
 PostgreSQL-level RLS policies ensure no user can read, update, or delete data outside their authorized workspaces. Custom RLS functions resolve circular dependency patterns at the database layer.
 
@@ -102,16 +110,21 @@ Finish & Click
     │   ├── task_groups — board sections
     │   ├── tasks — cell values (budget, timeline, status, priority)
     │   ├── subtasks — nested task breakdown
+    │   ├── task_user_statuses — per-user status in shared workspaces
+    │   ├── task_reminder_logs — deadline reminder deduplication log
     │   └── task_comments — in-task discussions
     ├── Auth: Email/password + Row Level Security
     ├── Realtime: Live database subscriptions
+    ├── Edge Functions: send-status-email · send-deadline-reminders (Resend)
+    ├── Scheduling: pg_cron + pg_net (daily 09:00 Europe/Istanbul reminders)
     └── Storage: File attachments
 ```
 
 **Full Stack:**
 - **Frontend:** React 19 · TypeScript · Vite 8 · Zustand · TanStack Query v5 · Tailwind CSS v4
-- **Backend:** Supabase (PostgreSQL · Realtime · Auth · Storage)
-- **Deployment:** Netlify (pre-configured via `netlify.toml`)
+- **Backend:** Supabase (PostgreSQL · Realtime · Auth · Storage · Edge Functions · pg_cron · pg_net)
+- **Email:** Resend API
+- **Deployment:** Vercel / Netlify (pre-configured via `netlify.toml`)
 
 ---
 
@@ -128,6 +141,7 @@ npm install
 1. Create a project at [supabase.com](https://supabase.com)
 2. Open the **SQL Editor** in your Supabase dashboard
 3. Paste the contents of `supabase_setup.sql` and click **Run** — all tables, RLS rules, and functions deploy instantly
+4. *(Optional)* Run `supabase_task_user_statuses.sql`, `supabase_email_setup.sql`, and `supabase_deadline_reminder_setup.sql` for per-user shared statuses, instant status-change emails, and daily deadline reminders (requires `RESEND_API_KEY` secret and deployed Edge Functions)
 
 ### 3. Configure Environment Variables
 ```env
