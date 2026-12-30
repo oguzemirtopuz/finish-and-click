@@ -40,3 +40,10 @@ out
 
 # Temporary files
 tmp/
+
+# Gizli ve yerel yapay zeka dosyalari
+GEMINI.md
+gemini.md
+supabase/.temp/
+__pycache__/
+*.pyc
