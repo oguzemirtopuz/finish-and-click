@@ -72,7 +72,7 @@ export function KanbanView() {
 
   return (
     <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd}>
-      <div className="flex gap-4 p-4 md:p-6 h-full overflow-x-auto items-start snap-x snap-mandatory custom-scrollbar">
+      <div className="flex gap-4 p-4 md:px-7 md:py-5 h-full overflow-x-auto items-start snap-x snap-mandatory">
         {COLUMNS.map((col) => {
           const cfg = STATUS_CONFIG[col]
           const colTasks = tasksByStatus(col)
@@ -84,23 +84,18 @@ export function KanbanView() {
               items={colTasks.map((t) => t.id)}
               strategy={verticalListSortingStrategy}
             >
-              <div className="flex flex-col w-[85vw] md:w-64 flex-shrink-0 snap-center md:snap-align-none">
-                {/* Column header */}
-                <div className="flex items-center gap-2 mb-3 px-1">
-                  <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: cfg.bg }} />
-                  <span className="text-[13px] font-bold text-gray-200">{cfg.label}</span>
-                  <span
-                    className="text-[11px] font-bold px-1.5 py-0.5 rounded-full text-white ml-auto"
-                    style={{ background: cfg.bg + 'cc' }}
-                  >
+              <div className="flex flex-col w-[85vw] md:w-64 shrink-0 snap-center md:snap-align-none">
+                <div className="flex items-center gap-2 mb-2.5 px-1 pb-2 border-b border-[#2B2B27]">
+                  <div className="w-2 h-2 rounded-[2px] shrink-0" style={{ background: cfg.bg }} />
+                  <span className="text-[12.5px] font-semibold text-[#EDEDEA]">{cfg.label}</span>
+                  <span className="text-[11px] font-medium text-[#A6A69E] ml-auto tabular-nums">
                     {colTasks.length}
                   </span>
                 </div>
 
-                {/* Drag-drop area */}
                 <div
                   id={col}
-                  className="flex flex-col gap-2 min-h-[80px] p-2 rounded-xl bg-[#20263c] border-2 border-dashed border-transparent transition-colors"
+                  className="flex flex-col gap-2 min-h-[80px] p-1.5 rounded bg-[#181816] border border-[#242420]"
                   style={{ '--drop-color': cfg.bg } as React.CSSProperties}
                 >
                   {colTasks.map((task) => (
@@ -108,14 +103,13 @@ export function KanbanView() {
                   ))}
 
                   {colTasks.length === 0 && (
-                    <div className="flex items-center justify-center h-16 text-xs text-gray-400 italic">
+                    <div className="flex items-center justify-center h-16 text-xs text-[#8A8A82]">
                       No tasks
                     </div>
                   )}
                 </div>
 
-                {/* + Add */}
-                <button className="flex items-center gap-1.5 mt-2 px-2 py-1.5 text-xs text-gray-500 hover:text-white hover:bg-[#20263c] rounded-lg transition-colors w-full">
+                <button className="flex items-center gap-1.5 mt-2 px-2 py-1.5 text-xs text-[#8A8A82] hover:text-[#EDEDEA] hover:bg-[#1C1C1A] rounded transition-colors w-full cursor-pointer">
                   <Plus size={12} />
                   Add task
                 </button>
@@ -127,7 +121,7 @@ export function KanbanView() {
 
       <DragOverlay>
         {activeTask && (
-          <div className="rotate-2 opacity-90">
+          <div className="opacity-95">
             <KanbanCard task={activeTask} overlay />
           </div>
         )}

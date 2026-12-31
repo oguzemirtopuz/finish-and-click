@@ -153,39 +153,35 @@ export function TaskDetailSidebar() {
   return (
     <>
       {/* Backdrop */}
-      <div 
+      <div
         className={cn(
-            "fixed inset-0 bg-black/20 backdrop-blur-[1px] z-40 transition-opacity duration-300",
-            isClosing ? "opacity-0" : "opacity-100"
+          'fixed inset-0 bg-black/55 z-40 transition-opacity duration-200',
+          isClosing ? 'opacity-0' : 'opacity-100'
         )}
         onClick={handleClose}
       />
 
-      {/* Panel — Mobilde tam ekran modal, masaüstünde sağdan kayan panel */}
-      <div 
+      {/* Panel */}
+      <div
         className={cn(
-          "fixed z-50 bg-[#1C1F2B] shadow-2xl transform transition-all duration-300 ease-out flex flex-col",
-          // Mobil: tam ekran, alttan kayar
-          "inset-0 rounded-t-2xl md:rounded-none",
-          // Masaüstü: sağdan kayan panel
-          "md:inset-auto md:right-0 md:top-0 md:h-screen md:w-[35%] md:min-w-[400px] md:max-w-[600px] md:border-l md:border-[#2D313E]",
-          // Animasyon durumu
-          (selectedTaskId && !isClosing) 
-            ? "translate-y-0 md:translate-x-0" 
-            : "translate-y-full md:translate-y-0 md:translate-x-full"
+          'fixed z-50 bg-[#181816] shadow-[0_0_40px_rgba(0,0,0,0.55)] transform transition-all duration-200 ease-out flex flex-col',
+          'inset-0 md:rounded-none',
+          'md:inset-auto md:right-0 md:top-0 md:h-screen md:w-[36%] md:min-w-[400px] md:max-w-[580px] md:border-l md:border-[#2B2B27]',
+          (selectedTaskId && !isClosing)
+            ? 'translate-y-0 md:translate-x-0'
+            : 'translate-y-full md:translate-y-0 md:translate-x-full'
         )}
       >
-        {/* Mobil sürükleme göstergesi */}
         <div className="md:hidden flex justify-center pt-3 pb-1">
-          <div className="w-10 h-1 rounded-full bg-[#3E4255]" />
+          <div className="w-10 h-1 rounded-full bg-[#3A3A35]" />
         </div>
 
-        {/* Header */}
-        <div className="flex items-start justify-between p-4 md:p-6 border-b border-[#2D313E]">
+        {/* Üst başlık */}
+        <div className="flex items-start justify-between p-4 md:p-5 border-b border-[#2B2B27]">
           <div className="flex-1 mr-4">
-            <div className="flex items-center gap-2 text-[#808191] text-xs font-semibold mb-2 uppercase tracking-wider">
-               <Hash size={12} />
-               <span>Task Details</span>
+            <div className="flex items-center gap-1.5 text-[#8A8A82] text-xs font-medium mb-1.5">
+              <Hash size={12} />
+              <span>Task Details</span>
             </div>
             {editingTitle ? (
               <input
@@ -194,68 +190,68 @@ export function TaskDetailSidebar() {
                 onChange={(e) => setTitle(e.target.value)}
                 onBlur={saveTitle}
                 onKeyDown={(e) => e.key === 'Enter' && saveTitle()}
-                className="w-full text-xl md:text-2xl font-bold bg-[#252836] text-white border border-blue-500 rounded px-2 py-1 outline-none"
+                className="font-heading w-full text-lg md:text-xl font-bold bg-[#1C1C1A] text-[#EDEDEA] border border-[#D97706] rounded px-2 py-1 outline-none"
               />
             ) : (
-              <h2 
+              <h2
                 onClick={() => setEditingTitle(true)}
-                className="text-xl md:text-2xl font-bold text-white cursor-text hover:bg-[#252836] rounded px-2 -ml-2 py-1 transition-colors"
+                className="font-heading text-lg md:text-xl font-bold text-[#EDEDEA] cursor-text hover:bg-[#1C1C1A] rounded px-2 -ml-2 py-1 transition-colors"
               >
-                {title || "Untitled Task"}
+                {title || 'Untitled Task'}
               </h2>
             )}
           </div>
-          <button 
+          <button
             onClick={handleClose}
-            className="p-2 hover:bg-[#2D313E] rounded-full text-[#808191] hover:text-white transition-colors"
+            aria-label="Close task details"
+            className="p-1.5 hover:bg-[#232320] rounded text-[#A6A69E] hover:text-[#EDEDEA] transition-colors cursor-pointer"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 md:space-y-8 custom-scrollbar">
-          
-          {/* Quick Info Grid */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-[#252836] p-4 rounded-xl border border-[#2D313E]">
-                <div className="flex items-center gap-2 text-[#808191] text-xs mb-2">
-                    <CheckCircle2 size={14} />
-                    <span>Status</span>
-                </div>
-                <div className="text-sm font-medium text-white flex items-center gap-2">
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ background: STATUS_CONFIG[effectiveStatus]?.bg ?? '#c4c4c4' }}
-                    />
-                    {STATUS_CONFIG[effectiveStatus]?.label ?? 'To Do'}
-                </div>
+        {/* İçerik */}
+        <div className="flex-1 overflow-y-auto p-4 md:p-5 space-y-6">
+          {/* Durum & Sorumlu */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="bg-[#1C1C1A] p-3 rounded border border-[#2B2B27]">
+              <div className="flex items-center gap-1.5 text-[#8A8A82] text-xs mb-1.5">
+                <CheckCircle2 size={13} />
+                <span>Status</span>
+              </div>
+              <div className="text-[13px] font-medium text-[#EDEDEA] flex items-center gap-2">
+                <span
+                  className="w-2.5 h-2.5 rounded-[2px] shrink-0"
+                  style={{ background: STATUS_CONFIG[effectiveStatus]?.bg ?? '#3A3A35' }}
+                />
+                {STATUS_CONFIG[effectiveStatus]?.label ?? 'To Do'}
+              </div>
             </div>
-            <div className="bg-[#252836] p-4 rounded-xl border border-[#2D313E]">
-                <div className="flex items-center gap-2 text-[#808191] text-xs mb-2">
-                    <User size={14} />
-                    <span>Assignee</span>
-                </div>
-                <div className="text-sm font-medium text-white truncate">
-                    {(() => {
-                      const { members } = useBoardStore.getState()
-                      const profile = members.find(m => m.id === task?.assigned_to)
-                      return profile ? (profile.full_name || profile.email) : 'Unassigned'
-                    })()}
-                </div>
+            <div className="bg-[#1C1C1A] p-3 rounded border border-[#2B2B27]">
+              <div className="flex items-center gap-1.5 text-[#8A8A82] text-xs mb-1.5">
+                <User size={13} />
+                <span>Assignee</span>
+              </div>
+              <div className="text-[13px] font-medium text-[#EDEDEA] truncate">
+                {(() => {
+                  const { members } = useBoardStore.getState()
+                  const profile = members.find(m => m.id === task?.assigned_to)
+                  return profile ? (profile.full_name || profile.email) : 'Unassigned'
+                })()}
+              </div>
             </div>
           </div>
 
           {/* Ortak Çalışma Alanı: Kişi Bazlı Tamamlama Durumu */}
           {shared && completionSummary && completionSummary.totalCount > 0 && (
-            <div className="bg-[#252836] p-4 rounded-xl border border-[#2D313E] space-y-3">
+            <div className="bg-[#1C1C1A] p-3.5 rounded border border-[#2B2B27] space-y-2.5">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-semibold text-gray-300">
-                  <Users size={14} className="text-blue-400" />
-                  <span>Grup Tamamlama Durumu</span>
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#EDEDEA]">
+                  <Users size={13} className="text-[#D97706]" />
+                  <span>Group Completion Status</span>
                 </div>
-                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#1A1D2B] text-emerald-400 border border-[#2D313E]">
-                  {completionSummary.completedCount} / {completionSummary.totalCount} Tamamladı
+                <span className="text-xs font-semibold text-[#4EB88F] tabular-nums">
+                  {completionSummary.completedCount} / {completionSummary.totalCount}
                 </span>
               </div>
 
@@ -263,13 +259,12 @@ export function TaskDetailSidebar() {
                 {completionSummary.completedMembers.map(({ member }) => (
                   <div
                     key={member.id}
-                    className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs"
+                    className="flex items-center gap-2 px-2.5 py-1.5 rounded bg-[#2D8A68]/15 border border-[#2D8A68]/30 text-xs"
                   >
-                    <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />
-                    <span className="text-emerald-100 truncate flex-1 font-medium">
+                    <CheckCircle2 size={13} className="text-[#4EB88F] shrink-0" />
+                    <span className="text-[#EDEDEA] truncate flex-1 font-medium">
                       {member.full_name || member.email}
                     </span>
-                    <span className="text-[10px] text-emerald-400 shrink-0">Tamamladı</span>
                   </div>
                 ))}
 
@@ -278,14 +273,14 @@ export function TaskDetailSidebar() {
                   return (
                     <div
                       key={member.id}
-                      className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-[#1A1D2B] border border-[#2D313E] text-xs"
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded bg-[#141413] border border-[#242420] text-xs"
                     >
-                      <Clock size={14} className="text-gray-400 shrink-0" />
-                      <span className="text-gray-300 truncate flex-1">
+                      <Clock size={12} className="text-[#8A8A82] shrink-0" />
+                      <span className="text-[#A6A69E] truncate flex-1">
                         {member.full_name || member.email}
                       </span>
                       <span
-                        className="text-[10px] px-1.5 py-0.5 rounded text-white font-medium shrink-0"
+                        className="text-[10px] px-1.5 py-0.5 rounded-[2px] text-white font-medium shrink-0"
                         style={{ background: cfg.bg }}
                       >
                         {cfg.label}
@@ -297,110 +292,100 @@ export function TaskDetailSidebar() {
             </div>
           )}
 
-          {/* Comments Section */}
-          <div className="flex-1 min-h-[400px]">
-             {task && (
-               <TaskComments 
-                 task={task} 
-                 onClearLegacyNotes={async () => {
-                   upsertTask({ ...task, notes: null })
-                   await updateTask(task.id, { notes: null })
-                 }}
-               />
-             )}
+          {/* Yorumlar */}
+          <div className="flex-1 min-h-[360px]">
+            {task && (
+              <TaskComments
+                task={task}
+                onClearLegacyNotes={async () => {
+                  upsertTask({ ...task, notes: null })
+                  await updateTask(task.id, { notes: null })
+                }}
+              />
+            )}
           </div>
 
-          {/* Recent Activity */}
-          <div className="pt-4 border-t border-[#2D313E]">
-             <div className="flex items-center gap-2 text-[#808191] font-semibold mb-4">
-                <MessageSquare size={18} />
-                <span>Recent Activity</span>
-             </div>
-             <div className="space-y-4">
-                {(() => {
-                  // Baş harf hesaplama yardımcısı
-                  const getInitials = (name: string) =>
-                    name.split(' ').filter(Boolean).map(n => n[0]).join('').substring(0, 2).toUpperCase() || '?'
+          {/* Son Aktivite */}
+          <div className="pt-4 border-t border-[#2B2B27]">
+            <div className="flex items-center gap-2 text-[#A6A69E] text-xs font-semibold mb-3">
+              <MessageSquare size={14} />
+              <span>Recent Activity</span>
+            </div>
+            <div className="space-y-3">
+              {(() => {
+                const getInitials = (name: string) =>
+                  name.split(' ').filter(Boolean).map(n => n[0]).join('').substring(0, 2).toUpperCase() || '?'
 
-                  let creatorDisplay = 'Unknown'
-                  let creatorInitials = '?'
+                let creatorDisplay = 'Unknown'
+                let creatorInitials = '?'
 
-                  // Workspace sahibi miyiz? (type alanı null olabilir, bu yüzden owner_id kontrolü de lazım)
-                  const isWorkspaceOwner = Boolean(
-                    resolvedUserId && activeWorkspace?.owner_id === resolvedUserId
+                const isWorkspaceOwner = Boolean(
+                  resolvedUserId && activeWorkspace?.owner_id === resolvedUserId
+                )
+
+                const effectiveCreatorEmail = task?.creator?.email || creatorEmail
+
+                if (effectiveCreatorEmail) {
+                  const isMe = Boolean(
+                    userEmail && effectiveCreatorEmail.toLowerCase() === userEmail.toLowerCase()
                   )
-
-                  // 1. Doğrudan veya async çözümlenmiş creator email'i (DB'den gelen kesin bilgi)
-                  const effectiveCreatorEmail = task?.creator?.email || creatorEmail
-
-                  if (effectiveCreatorEmail) {
-                    // Email'i biliyoruz → benim mi kontrol et
-                    const isMe = Boolean(
-                      userEmail && effectiveCreatorEmail.toLowerCase() === userEmail.toLowerCase()
-                    )
-                    if (isMe) {
-                      creatorDisplay = 'You'
-                      creatorInitials = getInitials(userEmail?.split('@')[0] || 'You')
-                    } else {
-                      creatorDisplay = effectiveCreatorEmail
-                      creatorInitials = getInitials(effectiveCreatorEmail.split('@')[0])
-                    }
-                  } else if (task?.created_by) {
-                    // created_by ID var ama email henüz çözülemedi
-                    if (resolvedUserId && task.created_by === resolvedUserId) {
-                      creatorDisplay = 'You'
-                      creatorInitials = getInitials(userEmail?.split('@')[0] || 'You')
-                    } else {
-                      // Henüz yükleniyor olabilir
-                      creatorDisplay = '...'
-                      creatorInitials = '?'
-                    }
+                  if (isMe) {
+                    creatorDisplay = 'You'
+                    creatorInitials = getInitials(userEmail?.split('@')[0] || 'You')
                   } else {
-                    // created_by boş → eski görev, kesin bilgi yok
-                    if (isPersonalWorkspace || isWorkspaceOwner) {
-                      // Kişisel alan veya workspace sahibiysen → büyük ihtimalle sen
-                      creatorDisplay = 'You'
-                      creatorInitials = getInitials(userEmail?.split('@')[0] || 'You')
-                    } else {
-                      // Ortak alanda başka birinin workspace'i, kimin oluşturduğu bilinmiyor
-                      creatorDisplay = 'Unknown'
-                      creatorInitials = '?'
-                    }
+                    creatorDisplay = effectiveCreatorEmail
+                    creatorInitials = getInitials(effectiveCreatorEmail.split('@')[0])
                   }
+                } else if (task?.created_by) {
+                  if (resolvedUserId && task.created_by === resolvedUserId) {
+                    creatorDisplay = 'You'
+                    creatorInitials = getInitials(userEmail?.split('@')[0] || 'You')
+                  } else {
+                    creatorDisplay = '...'
+                    creatorInitials = '?'
+                  }
+                } else {
+                  if (isPersonalWorkspace || isWorkspaceOwner) {
+                    creatorDisplay = 'You'
+                    creatorInitials = getInitials(userEmail?.split('@')[0] || 'You')
+                  } else {
+                    creatorDisplay = 'Unknown'
+                    creatorInitials = '?'
+                  }
+                }
 
-                  return (
-                    <div className="flex gap-3">
-                        <div className="w-8 h-8 rounded-full bg-[#3E4255] flex items-center justify-center text-xs text-white font-medium shrink-0">
-                          {creatorInitials}
-                        </div>
-                        <div>
-                            <div className="text-xs text-gray-400">
-                                <span className="text-blue-400 font-medium">{creatorDisplay}</span> created this task
-                            </div>
-                            <div className="text-[10px] text-gray-500">
-                                {formatActivityTime(task?.created_at)}
-                            </div>
-                        </div>
+                return (
+                  <div className="flex gap-2.5 items-center">
+                    <div className="w-7 h-7 rounded-[3px] bg-[#2F2F2A] flex items-center justify-center text-[11px] text-[#EDEDEA] font-semibold shrink-0">
+                      {creatorInitials}
                     </div>
-                  )
-                })()}
-             </div>
+                    <div>
+                      <div className="text-xs text-[#A6A69E]">
+                        <span className="text-[#EDEDEA] font-medium">{creatorDisplay}</span> created this task
+                      </div>
+                      <div className="text-[11px] text-[#8A8A82]">
+                        {formatActivityTime(task?.created_at)}
+                      </div>
+                    </div>
+                  </div>
+                )
+              })()}
+            </div>
           </div>
-
         </div>
 
-        {/* Footer */}
-        <div className="p-4 bg-[#13151F] border-t border-[#2D313E] flex items-center justify-between">
-            <div className="flex items-center gap-2 text-[#808191] text-[10px]">
-                <Calendar size={12} />
-                <span>Created At: {task?.created_at ? new Date(task.created_at).toLocaleDateString('en-US') : '-'}</span>
-            </div>
-            <button 
-                onClick={handleClose}
-                className="bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors shadow-lg shadow-blue-500/10"
-            >
-                Close
-            </button>
+        {/* Alt çubuk */}
+        <div className="px-4 py-3 bg-[#141413] border-t border-[#2B2B27] flex items-center justify-between">
+          <div className="flex items-center gap-1.5 text-[#8A8A82] text-[11px] tabular-nums">
+            <Calendar size={12} />
+            <span>Created: {task?.created_at ? new Date(task.created_at).toLocaleDateString('en-US') : '-'}</span>
+          </div>
+          <button
+            onClick={handleClose}
+            className="bg-[#1C1C1A] border border-[#2B2B27] hover:bg-[#232320] text-[#EDEDEA] text-xs font-semibold px-3.5 py-1.5 rounded transition-colors cursor-pointer"
+          >
+            Close
+          </button>
         </div>
       </div>
     </>

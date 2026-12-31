@@ -209,29 +209,29 @@ export function TaskComments({ task, onClearLegacyNotes }: Props) {
     const initials = comment.user_email ? comment.user_email.substring(0, 2).toUpperCase() : 'U'
     
     return (
-      <div key={comment.id} className={cn("flex flex-col gap-2 relative group", isReply && "ml-8 mt-2")}>
-        <div className="flex gap-3 relative">
-          <div className="w-8 h-8 rounded-full bg-[#3E4255] shrink-0 flex items-center justify-center text-xs text-white font-medium">
+      <div key={comment.id} className={cn('flex flex-col gap-2 relative group', isReply && 'ml-8 mt-2')}>
+        <div className="flex gap-2.5 relative">
+          <div className="w-7 h-7 rounded-[3px] bg-[#2F2F2A] shrink-0 flex items-center justify-center text-[11px] text-[#EDEDEA] font-semibold">
             {initials}
           </div>
-          <div className="flex-1 bg-[#252836] p-3 rounded-xl border border-[#2D313E] relative">
+          <div className="flex-1 bg-[#1C1C1A] p-3 rounded border border-[#2B2B27] relative">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-xs font-semibold text-blue-400">
+              <span className="text-xs font-semibold text-[#EDEDEA]">
                 {comment.user_email?.split('@')[0] || 'User'}
               </span>
-              <span className="text-[10px] text-gray-500">
-              {new Date(comment.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+              <span className="text-[11px] text-[#8A8A82] tabular-nums">
+                {new Date(comment.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
               </span>
             </div>
-            
+
             {comment.content && (
-              <p className="text-sm text-[#E4E4E6] whitespace-pre-wrap leading-relaxed">
+              <p className="text-[13px] text-[#EDEDEA] whitespace-pre-wrap leading-relaxed">
                 {comment.content}
               </p>
             )}
-            
+
             {comment.image_url && (
-              <div className="mt-2 rounded-lg overflow-hidden border border-[#2D313E] inline-block">
+              <div className="mt-2 rounded overflow-hidden border border-[#2B2B27] inline-block">
                 <img
                   src={comment.image_url}
                   alt="Added image"
@@ -240,14 +240,14 @@ export function TaskComments({ task, onClearLegacyNotes }: Props) {
                 />
               </div>
             )}
-            
+
             {!isReply && (
-              <button 
+              <button
                 onClick={() => {
                   setReplyTo(comment)
                   contentInputRef.current?.focus()
                 }}
-                className="mt-2 flex items-center gap-1 text-[11px] font-medium text-gray-400 hover:text-blue-400 transition-colors"
+                className="mt-2 flex items-center gap-1 text-[11px] font-medium text-[#A6A69E] hover:text-[#D97706] transition-colors cursor-pointer"
               >
                 <CornerDownRight size={12} />
                 Reply
@@ -255,17 +255,17 @@ export function TaskComments({ task, onClearLegacyNotes }: Props) {
             )}
 
             {currentUserId === comment.user_id && (
-              <button 
+              <button
                 onClick={() => handleDelete(comment.id)}
-                className="absolute top-3 right-3 text-gray-500 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
-            title="Delete Comment"
-            >
+                className="absolute top-3 right-3 text-[#8A8A82] hover:text-[#F2A6A0] opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                title="Delete Comment"
+              >
                 <Trash2 size={13} />
               </button>
             )}
           </div>
         </div>
-        
+
         {replies.length > 0 && (
           <div className="flex flex-col gap-2">
             {replies.map(reply => renderComment(reply, true))}
@@ -277,80 +277,78 @@ export function TaskComments({ task, onClearLegacyNotes }: Props) {
 
   return (
     <>
-      {/* Lightbox — rendered via portal to body to escape overflow constraints */}
+      {/* Lightbox */}
       {lightboxUrl && createPortal(
         <div
-          className="fixed inset-0 flex items-center justify-center bg-black/95 backdrop-blur-md"
+          className="fixed inset-0 flex items-center justify-center bg-black/92"
           style={{ zIndex: 99999 }}
           onClick={() => setLightboxUrl(null)}
         >
           <button
-            className="absolute top-5 right-5 text-white bg-white/10 hover:bg-white/25 rounded-full p-2.5 transition-colors"
+            className="absolute top-5 right-5 text-[#EDEDEA] bg-[#1C1C1A] border border-[#2B2B27] hover:bg-[#232320] rounded p-2 transition-colors cursor-pointer"
             onClick={() => setLightboxUrl(null)}
             title="Close (ESC)"
           >
-            <X size={22} />
+            <X size={20} />
           </button>
           <img
             src={lightboxUrl}
             alt="Full-size image"
-            className="max-w-[95vw] max-h-[95vh] object-contain rounded-xl shadow-2xl"
+            className="max-w-[95vw] max-h-[95vh] object-contain rounded"
             onClick={(e) => e.stopPropagation()}
           />
         </div>,
         document.body
       )}
 
-      <div className="flex flex-col h-full gap-4">
+      <div className="flex flex-col h-full gap-3.5">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-white font-semibold">
-            <MessageSquare size={18} className="text-blue-400" />
+          <div className="flex items-center gap-2 text-[#EDEDEA] text-sm font-semibold">
+            <MessageSquare size={15} className="text-[#D97706]" />
             <span>Comments & Notes</span>
           </div>
           <button
             onClick={handleClearAll}
-            className="text-[11px] flex items-center gap-1 text-gray-400 hover:text-red-400 transition-colors bg-[#252836] px-2 py-1 rounded"
+            className="text-[11px] flex items-center gap-1 text-[#A6A69E] hover:text-[#F2A6A0] transition-colors bg-[#1C1C1A] border border-[#2B2B27] px-2 py-1 rounded cursor-pointer"
           >
-            <Trash2 size={12} />
+            <Trash2 size={11} />
             Clear All
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto space-y-4 custom-scrollbar pr-2 min-h-[300px]">
+        <div className="flex-1 overflow-y-auto space-y-3 pr-1 min-h-[260px]">
           {task.notes && (
-            <div className="flex flex-col gap-2">
-              <div className="flex gap-3">
-                <div className="w-8 h-8 rounded-full bg-blue-500/20 shrink-0 flex items-center justify-center text-xs text-blue-400 font-medium border border-blue-500/30">
-                  ES
+            <div className="flex gap-2.5">
+              <div className="w-7 h-7 rounded-[3px] bg-[#D97706]/15 shrink-0 flex items-center justify-center text-[10px] text-[#D97706] font-semibold border border-[#D97706]/30">
+                NT
+              </div>
+              <div className="flex-1 bg-[#1C1C1A] p-3 rounded border border-[#D97706]/30">
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-xs font-semibold text-[#D97706] flex items-center gap-1">
+                    <ArchiveRestore size={12} />
+                    Task Description (Old Note)
+                  </span>
                 </div>
-                <div className="flex-1 bg-blue-500/5 p-3 rounded-xl border border-blue-500/20">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold text-blue-400 flex items-center gap-1">
-                      <ArchiveRestore size={12} />
-                      Task Description (Old Note)
-                    </span>
-                  </div>
-                  <p className="text-sm text-[#E4E4E6] whitespace-pre-wrap leading-relaxed">
-                    {task.notes}
-                  </p>
-                  <button 
-                    onClick={convertLegacyToComment}
-                    className="mt-3 text-[11px] font-medium text-blue-400 bg-blue-500/10 hover:bg-blue-500/20 px-2 py-1 rounded transition-colors"
-                  >
-                    Convert to Comment
-                  </button>
-                </div>
+                <p className="text-[13px] text-[#EDEDEA] whitespace-pre-wrap leading-relaxed">
+                  {task.notes}
+                </p>
+                <button
+                  onClick={convertLegacyToComment}
+                  className="mt-2.5 text-[11px] font-medium text-[#EDEDEA] bg-[#232320] border border-[#2B2B27] hover:border-[#D97706] px-2.5 py-1 rounded transition-colors cursor-pointer"
+                >
+                  Convert to Comment
+                </button>
               </div>
             </div>
           )}
 
           {loading ? (
-            <div className="flex items-center justify-center h-32 text-gray-400">
-              <Loader2 className="animate-spin mr-2" size={18} /> Loading...
+            <div className="flex items-center justify-center h-28 text-[#A6A69E] text-xs">
+              <Loader2 className="animate-spin mr-2" size={16} /> Loading...
             </div>
           ) : rootComments.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-32 text-gray-500 text-sm">
-              <MessageSquare size={24} className="mb-2 opacity-50" />
+            <div className="flex flex-col items-center justify-center h-28 text-[#8A8A82] text-xs">
+              <MessageSquare size={20} className="mb-1.5 opacity-60" />
               No comments yet
             </div>
           ) : (
@@ -358,23 +356,23 @@ export function TaskComments({ task, onClearLegacyNotes }: Props) {
           )}
         </div>
 
-        <div 
-          className="mt-auto bg-[#252836] rounded-xl border border-[#2D313E] p-3 transition-colors focus-within:border-blue-500/50"
+        <div
+          className="mt-auto bg-[#1C1C1A] rounded border border-[#2B2B27] p-3 transition-colors focus-within:border-[#D97706]"
           onDragOver={(e) => e.preventDefault()}
           onDrop={handleDrop}
         >
           {replyTo && (
-            <div className="flex items-center justify-between bg-[#1D1F2B] px-3 py-1.5 rounded-md mb-2">
-              <span className="text-xs text-gray-400 flex items-center gap-1">
+            <div className="flex items-center justify-between bg-[#141413] border border-[#242420] px-2.5 py-1.5 rounded mb-2">
+              <span className="text-xs text-[#A6A69E] flex items-center gap-1">
                 <CornerDownRight size={12} />
-                <span className="text-blue-400 font-medium">{replyTo.user_email?.split('@')[0]}</span> replying to
+                Replying to <span className="text-[#EDEDEA] font-medium">{replyTo.user_email?.split('@')[0]}</span>
               </span>
-              <button onClick={() => setReplyTo(null)} className="text-gray-500 hover:text-white">
-                <X size={14} />
+              <button onClick={() => setReplyTo(null)} className="text-[#8A8A82] hover:text-[#EDEDEA] cursor-pointer">
+                <X size={13} />
               </button>
             </div>
           )}
-          
+
           <textarea
             ref={contentInputRef}
             value={content}
@@ -387,35 +385,36 @@ export function TaskComments({ task, onClearLegacyNotes }: Props) {
             }}
             onPaste={handlePaste}
             placeholder="Type your comment, drag or paste an image..."
-            className="w-full bg-transparent text-sm text-white placeholder:text-[#505363] outline-none resize-none min-h-[60px]"
+            className="w-full bg-transparent text-[13px] text-[#EDEDEA] placeholder:text-[#8A8A82] outline-none resize-none min-h-[60px]"
           />
-          
-          <div className="flex items-center justify-between pt-2 border-t border-[#2D313E] mt-2">
+
+          <div className="flex items-center justify-between pt-2 border-t border-[#242420] mt-2">
             <div className="flex items-center gap-2">
-              <input 
-                type="file" 
-                accept="image/*" 
-                className="hidden" 
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
                 ref={fileInputRef}
                 onChange={handleFileSelect}
               />
-              <button 
+              <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
-                className="p-1.5 text-gray-400 hover:text-white hover:bg-[#323956] rounded-md transition-colors disabled:opacity-50"
+                className="p-1.5 text-[#A6A69E] hover:text-[#EDEDEA] hover:bg-[#232320] rounded transition-colors disabled:opacity-50 cursor-pointer"
                 title="Add Image"
               >
-                {uploading ? <Loader2 size={16} className="animate-spin" /> : <ImageIcon size={16} />}
+                {uploading ? <Loader2 size={15} className="animate-spin" /> : <ImageIcon size={15} />}
               </button>
-              <span className="text-[10px] text-gray-500 hidden sm:inline-block">or drag and drop</span>
+              <span className="text-[11px] text-[#8A8A82] hidden sm:inline-block">or drag and drop</span>
             </div>
-          
-            <button 
+
+            <button
               onClick={() => handleSend()}
               disabled={(!content.trim() && !uploading) || uploading}
-              className="bg-blue-600 hover:bg-blue-500 disabled:bg-[#323956] disabled:text-gray-500 text-white p-1.5 rounded-md transition-colors"
+              className="bg-[#D97706] hover:bg-[#C26A05] disabled:bg-[#232320] disabled:text-[#6E6E68] text-[#141413] p-1.5 rounded transition-colors cursor-pointer"
+              aria-label="Send comment"
             >
-              <Send size={16} />
+              <Send size={15} />
             </button>
           </div>
         </div>

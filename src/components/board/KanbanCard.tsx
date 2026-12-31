@@ -48,22 +48,20 @@ export function KanbanCard({ task, overlay }: Props) {
       ref={setNodeRef}
       style={style}
       className={cn(
-        'bg-[#1A1F36] rounded-xl border border-[#2C334A] p-3 shadow-sm cursor-grab active:cursor-grabbing select-none group/card',
-        'hover:border-blue-500 transition-all',
+        'bg-[#1C1C1A] rounded border border-[#2B2B27] p-3 cursor-grab active:cursor-grabbing select-none group/card',
+        'hover:border-[#3E3E38] transition-colors',
         isDragging && 'opacity-30',
-        overlay && 'shadow-2xl ring-2 ring-blue-400'
+        overlay && 'shadow-[0_12px_28px_rgba(0,0,0,0.5)] border-[#D97706]'
       )}
     >
-      {/* Status bar */}
       <div
-        className="h-1 rounded-full mb-2.5 -mx-3 -mt-3 rounded-t-xl"
+        className="h-[3px] mb-2.5 -mx-3 -mt-3 rounded-t"
         style={{ background: statusCfg.bg }}
       />
 
-      {/* Title + Delete */}
       <div className="flex items-start justify-between gap-2 mb-2">
-        <p 
-          className="text-[13px] font-semibold text-white leading-snug flex-1"
+        <p
+          className="text-[13px] font-medium text-[#EDEDEA] leading-snug flex-1"
           {...attributes}
           {...listeners}
         >
@@ -76,58 +74,55 @@ export function KanbanCard({ task, overlay }: Props) {
               deleteTask(task.id)
             }
           }}
-          className="text-gray-300 hover:text-red-500 transition-colors shrink-0 p-1 opacity-0 group-hover/card:opacity-100"
+          className="text-[#8A8A82] hover:text-[#F2A6A0] transition-colors shrink-0 p-1 opacity-0 group-hover/card:opacity-100 cursor-pointer"
+          aria-label="Delete task"
         >
-          <Trash2 size={13} />
+          <Trash2 size={12} />
         </button>
       </div>
 
-      {/* Meta */}
-      <div className="flex items-center gap-2 flex-wrap">
-        {/* Date */}
+      <div className="flex items-center gap-2.5 flex-wrap">
         {(start || end) && (
-          <div className="flex items-center gap-1 text-[11px] text-gray-400">
-            <Calendar size={10} />
-            <span>{start}{end && start ? ` → ${end}` : end}</span>
+          <div className="flex items-center gap-1 text-[11px] text-[#A6A69E] tabular-nums">
+            <Calendar size={10} className="text-[#8A8A82]" />
+            <span>{start}{end && start ? ` – ${end}` : end}</span>
           </div>
         )}
 
-        {/* Progress */}
         {effectiveProgress > 0 && (
-          <div className="flex items-center gap-1">
-            <div className="w-12 h-1 bg-[#20263c] rounded-full overflow-hidden">
+          <div className="flex items-center gap-1.5">
+            <div className="w-12 h-1 bg-[#2B2B27] rounded-[1px] overflow-hidden">
               <div
-                className="h-full rounded-full"
+                className="h-full"
                 style={{
                   width: `${effectiveProgress}%`,
-                  background: effectiveProgress === 100 ? '#00c875' : '#0073ea',
+                  background: effectiveProgress === 100 ? '#2D8A68' : '#D97706',
                 }}
               />
             </div>
-            <span className="text-[10px] text-gray-400">{effectiveProgress}%</span>
+            <span className="text-[10.5px] text-[#A6A69E] tabular-nums">{effectiveProgress}%</span>
           </div>
         )}
       </div>
 
-      {/* Bottom row: Avatar + Rating */}
-      <div className="flex items-center justify-between mt-2.5">
+      <div className="flex items-center justify-between mt-3 pt-2 border-t border-[#242420]">
         {(() => {
           const profile = useBoardStore.getState().members.find((m: Profile) => m.id === task.assigned_to)
           if (!profile) return (
-            <div className="w-6 h-6 rounded-full bg-[#20263c] border border-dashed border-gray-600 flex items-center justify-center text-[10px] text-gray-500">
+            <div className="w-5 h-5 rounded-[3px] bg-[#141413] border border-dashed border-[#4A4A43] flex items-center justify-center text-[10px] text-[#8A8A82]">
               ?
             </div>
           )
           const displayName = profile.full_name || profile.email
           const color = (name: string) => {
-            const COLORS = ['#0073ea','#00c875','#e2445c','#fdab3d','#a25ddc','#037f4c']
+            const COLORS = ['#4573A8', '#2D8A68', '#B8453B', '#C27816', '#7A6A9B', '#57574F']
             let h = 0
             for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h << 5) - h)
             return COLORS[Math.abs(h) % COLORS.length]
           }
           return (
-            <div 
-              className="w-6 h-6 rounded-full flex items-center justify-center text-white text-[10px] font-bold ring-2 ring-[#0F111A]"
+            <div
+              className="w-5 h-5 rounded-[3px] flex items-center justify-center text-white text-[10px] font-semibold"
               style={{ background: color(profile.email) }}
               title={displayName}
             >
@@ -138,14 +133,14 @@ export function KanbanCard({ task, overlay }: Props) {
 
         {completionSummary && completionSummary.totalCount > 0 && (
           <div
-            className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#20263c] border border-[#2C334A] text-[10px] text-gray-300 font-medium"
+            className="flex items-center gap-1 px-1.5 py-0.5 rounded-[2px] bg-[#141413] border border-[#2B2B27] text-[10px] text-[#A6A69E] font-medium tabular-nums"
             title={`Tamamlayanlar: ${
               completionSummary.completedMembers.length > 0
                 ? completionSummary.completedMembers.map((m) => m.member.full_name || m.member.email).join(', ')
                 : 'Henüz yok'
             }`}
           >
-            <Users size={10} className="text-emerald-400" />
+            <Users size={10} className="text-[#4EB88F]" />
             <span>{completionSummary.completedCount}/{completionSummary.totalCount}</span>
           </div>
         )}
@@ -153,7 +148,7 @@ export function KanbanCard({ task, overlay }: Props) {
         {task.rating != null && task.rating > 0 && (
           <div className="flex items-center gap-0.5">
             {Array.from({ length: task.rating }).map((_, i) => (
-              <Star key={i} size={9} className="text-yellow-400 fill-yellow-400" />
+              <Star key={i} size={9} className="text-[#D97706] fill-[#D97706]" />
             ))}
           </div>
         )}
