@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
-import { LayoutGrid } from 'lucide-react'
+import { CheckSquare } from 'lucide-react'
 
 export function Auth() {
   const [email, setEmail] = useState('')
@@ -13,7 +13,7 @@ export function Auth() {
     e.preventDefault()
     setLoading(true)
     setError(null)
-    
+
     try {
       if (isLogin) {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
@@ -23,71 +23,94 @@ export function Auth() {
         if (error) throw error
         alert('Registration successful! Please log in (Login permitted assuming email verification is disabled).')
       }
-    } catch (err: any) {
-      setError(err.message || 'An error occurred')
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'An error occurred'
+      setError(msg)
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="flex h-screen w-screen items-center justify-center bg-[#1A1F36]">
-      <div className="w-full max-w-md bg-[#141829] p-8 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.2)] border border-[#2C334A]">
-        <div className="flex items-center gap-3 mb-10 justify-center">
-          <LayoutGrid size={32} className="text-blue-500" />
-          <span className="text-white font-bold text-3xl tracking-tight">Work OS</span>
+    <div className="flex min-h-screen w-screen items-center justify-center bg-[#141413] px-4 py-8 text-[#EDEDEA]">
+      <div className="w-full max-w-[380px] bg-[#181816] p-7 rounded-md border border-[#2B2B27]">
+        {/* Marka başlığı */}
+        <div className="flex items-center gap-2.5 mb-7">
+          <div className="w-7 h-7 rounded bg-[#D97706] text-[#141413] flex items-center justify-center shrink-0">
+            <CheckSquare size={16} strokeWidth={2.4} />
+          </div>
+          <span className="font-heading text-[#EDEDEA] font-bold text-base tracking-tight">
+            Finish and Click
+          </span>
         </div>
-        
-        <h2 className="text-2xl font-bold text-center text-white mb-8">
+
+        <h1 className="font-heading text-xl font-bold text-[#EDEDEA] mb-1.5 tracking-tight">
           {isLogin ? 'Log into your account' : 'Create a new account'}
-        </h2>
-        
+        </h1>
+        <p className="text-[13px] text-[#8A8A82] mb-6">
+          {isLogin
+            ? 'Enter your credentials to open your workspaces.'
+            : 'Use your email to create a workspace account.'}
+        </p>
+
         {error && (
-          <div className="mb-4 p-3 bg-red-900/30 text-red-400 text-sm rounded-lg border border-red-900/50">
+          <div
+            role="alert"
+            className="mb-4 px-3 py-2.5 bg-[#B8453B]/15 text-[#F2A6A0] text-[13px] rounded border border-[#B8453B]/40"
+          >
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
-            <label className="block text-[13px] font-semibold text-gray-400 mb-1.5 ml-1">Email Address</label>
+            <label htmlFor="auth-email" className="block text-xs font-medium text-[#A6A69E] mb-1.5">
+              Email Address
+            </label>
             <input
+              id="auth-email"
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full text-[15px] outline-none border border-[#2C334A] bg-[#20263c] text-white rounded-lg px-4 py-3 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-shadow placeholder:text-gray-500"
+              className="w-full text-[13.5px] outline-none border border-[#2B2B27] bg-[#1C1C1A] text-[#EDEDEA] rounded px-3 py-2.5 focus:border-[#D97706] transition-colors placeholder:text-[#6E6E68]"
               placeholder="name@company.com"
             />
           </div>
           <div>
-            <label className="block text-[13px] font-semibold text-gray-400 mb-1.5 ml-1">Password</label>
+            <label htmlFor="auth-password" className="block text-xs font-medium text-[#A6A69E] mb-1.5">
+              Password
+            </label>
             <input
+              id="auth-password"
               type="password"
               required
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full text-[15px] outline-none border border-[#2C334A] bg-[#20263c] text-white rounded-lg px-4 py-3 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-shadow placeholder:text-gray-500"
+              className="w-full text-[13.5px] outline-none border border-[#2B2B27] bg-[#1C1C1A] text-[#EDEDEA] rounded px-3 py-2.5 focus:border-[#D97706] transition-colors placeholder:text-[#6E6E68]"
               placeholder="••••••••"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold text-[15px] py-3 rounded-lg transition-colors mt-2 disabled:bg-blue-800 disabled:text-gray-400"
+            className="w-full bg-[#D97706] hover:bg-[#C26A05] text-[#141413] font-semibold text-[13.5px] py-2.5 rounded transition-colors mt-1 cursor-pointer disabled:opacity-50"
           >
-            {loading ? 'Please wait...' : (isLogin ? 'Log In' : 'Sign Up')}
+            {loading ? 'Please wait...' : isLogin ? 'Log In' : 'Sign Up'}
           </button>
         </form>
 
-        <div className="mt-8 text-center">
-          <button 
-            type="button" 
-            onClick={() => setIsLogin(!isLogin)}
-            className="text-[15px] text-gray-400 hover:text-white transition-colors"
+        <div className="mt-6 pt-5 border-t border-[#242420] text-center">
+          <button
+            type="button"
+            onClick={() => {
+              setIsLogin(!isLogin)
+              setError(null)
+            }}
+            className="text-[13px] text-[#A6A69E] hover:text-[#EDEDEA] transition-colors cursor-pointer"
           >
-            {isLogin ? "Don't have an account? Sign up now." : "Already have an account? Log in."}
+            {isLogin ? "Don't have an account? Sign up now." : 'Already have an account? Log in.'}
           </button>
         </div>
       </div>

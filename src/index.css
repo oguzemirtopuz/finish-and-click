@@ -1,5 +1,27 @@
 @import "tailwindcss";
 
+/* Gece Masası tasarım değişkenleri */
+:root {
+  --bg-canvas: #141413;
+  --bg-sidebar: #181816;
+  --bg-surface: #1C1C1A;
+  --bg-elevated: #232320;
+  --border-default: #2B2B27;
+  --border-soft: #242420;
+  --text-primary: #EDEDEA;
+  --text-secondary: #A6A69E;
+  --text-muted: #8A8A82;
+  --accent: #D97706;
+  --accent-hover: #C26A05;
+
+  --st-done: #2D8A68;
+  --st-progress: #C27816;
+  --st-test: #4573A8;
+  --st-stuck: #B8453B;
+  --st-waiting: #7A6A9B;
+  --st-todo: #3A3A35;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -8,10 +30,21 @@
 
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background: #0F111A; /* Deep Black-Navy */
-  color: #808191; /* Secondary Gray */
+  background: var(--bg-canvas);
+  color: var(--text-secondary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, .font-heading {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 #root {
@@ -19,7 +52,7 @@ body {
   min-height: 100vh;
 }
 
-/* Koyu Temaya Uygun Scrollbar */
+/* Mat grafit temaya uygun kaydırma çubuğu */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -28,14 +61,22 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: #33332F;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: #464640;
 }
 ::-webkit-scrollbar-corner {
   background: transparent;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Vertical sync alignment fix: 2026.04.27.01 */
