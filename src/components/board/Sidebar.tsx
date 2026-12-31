@@ -3,19 +3,17 @@ import {
   Bell,
   Inbox,
   Plus,
-  LayoutGrid,
-  Hash,
-  Briefcase,
-  Home,
+  CheckSquare,
   PanelLeftClose,
   PanelLeftOpen,
+  Home,
 } from 'lucide-react'
 import { useBoardStore } from '../../lib/store'
 import { supabase } from '../../lib/supabase'
 import { cn } from '../../lib/utils'
 import { toast } from 'sonner'
 
-const DEFAULT_SIDEBAR_WIDTH = 220
+const DEFAULT_SIDEBAR_WIDTH = 232
 const COLLAPSED_SIDEBAR_WIDTH = 64
 const MIN_SIDEBAR_WIDTH = 180
 const MAX_SIDEBAR_WIDTH = 380
@@ -45,7 +43,6 @@ export function Sidebar({ isMobile = false }: SidebarProps) {
   useEffect(() => {
     if (!isResizing) return
 
-    // Sürükleme sırasında metin seçimini ve imleç titremesini engelle
     const prevCursor = document.body.style.cursor
     const prevUserSelect = document.body.style.userSelect
     document.body.style.cursor = 'col-resize'
@@ -116,134 +113,69 @@ export function Sidebar({ isMobile = false }: SidebarProps) {
     <aside
       style={{
         width: asideWidth,
-        background: '#282f4c',
-        borderRight: '1px solid #3b4266',
-        flexShrink: 0,
-        position: 'relative',
-        transition: isResizing ? 'none' : 'width 0.2s ease',
+        transition: isResizing ? 'none' : 'width 0.18s ease',
       }}
-      className="flex flex-col h-full select-none"
+      className="relative flex flex-col h-full shrink-0 select-none bg-[#181816] border-r border-[#2B2B27]"
     >
-      {/* Logo */}
+      {/* Marka */}
       <div
-        style={{
-          padding: collapsed ? '16px 8px' : '16px',
-          borderBottom: '1px solid #3b4266',
-          justifyContent: collapsed ? 'center' : 'space-between',
-        }}
-        className="flex items-center gap-2"
+        className={cn(
+          'h-14 flex items-center border-b border-[#2B2B27] gap-2',
+          collapsed ? 'justify-center px-2' : 'justify-between px-4'
+        )}
       >
         <div
-          className="flex items-center gap-3 min-w-0"
-          style={{ justifyContent: collapsed ? 'center' : 'flex-start' }}
+          className={cn('flex items-center gap-2.5 min-w-0', collapsed && 'justify-center')}
         >
-          <div
+          <button
+            type="button"
             onClick={collapsed ? toggleSidebarCollapsed : undefined}
             title={collapsed ? 'Menüyü genişlet' : undefined}
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 6,
-              flexShrink: 0,
-              background: 'linear-gradient(135deg, #FF3D00, #FFEA00, #00E676, #00B0FF, #D500F9)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: collapsed ? 'pointer' : 'default',
-            }}
+            className={cn(
+              'w-6 h-6 rounded bg-[#D97706] text-[#141413] flex items-center justify-center shrink-0',
+              collapsed ? 'cursor-pointer' : 'cursor-default'
+            )}
           >
-            <LayoutGrid size={18} color="white" />
-          </div>
+            <CheckSquare size={14} strokeWidth={2.4} />
+          </button>
           {!collapsed && (
-            <span
-              style={{
-                color: '#fff',
-                fontWeight: 700,
-                fontSize: 16,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
+            <span className="font-heading text-[#EDEDEA] font-bold text-sm tracking-tight truncate">
               Finish and Click
             </span>
           )}
         </div>
 
-        {/* Masaüstü daraltma butonu */}
         {!isMobile && !collapsed && (
           <button
             onClick={toggleSidebarCollapsed}
             title="Menüyü daralt"
             aria-label="Menüyü daralt"
-            style={{
-              background: 'none',
-              border: 'none',
-              color: '#a9abcd',
-              cursor: 'pointer',
-              padding: 4,
-              borderRadius: 6,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-              transition: 'all .15s',
-            }}
-            onMouseEnter={e => {
-              (e.currentTarget as HTMLElement).style.background = '#323956'
-              ;(e.currentTarget as HTMLElement).style.color = '#fff'
-            }}
-            onMouseLeave={e => {
-              (e.currentTarget as HTMLElement).style.background = 'none'
-              ;(e.currentTarget as HTMLElement).style.color = '#a9abcd'
-            }}
+            className="w-7 h-7 rounded flex items-center justify-center text-[#A6A69E] hover:text-[#EDEDEA] hover:bg-[#232320] cursor-pointer transition-colors shrink-0"
           >
-            <PanelLeftClose size={18} />
+            <PanelLeftClose size={15} />
           </button>
         )}
       </div>
 
-      {/* Nav */}
-      <div style={{ padding: '12px 8px', flex: 1, overflowY: 'auto', overflowX: 'hidden' }}>
-        {/* Daraltılmış modda belirgin genişletme butonu */}
+      {/* Gezinti */}
+      <div className="px-2.5 py-3 flex-1 overflow-y-auto overflow-x-hidden">
         {!isMobile && collapsed && (
-          <div style={{ marginBottom: 8, display: 'flex', justifyContent: 'center' }}>
+          <div className="mb-2 flex justify-center">
             <button
               onClick={toggleSidebarCollapsed}
               title="Menüyü genişlet"
               aria-label="Menüyü genişlet"
-              style={{
-                width: '100%',
-                padding: '8px 0',
-                color: '#a9abcd',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: 6,
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                transition: 'all .2s',
-              }}
-              onMouseEnter={e => {
-                (e.currentTarget as HTMLElement).style.background = '#323956'
-                ;(e.currentTarget as HTMLElement).style.color = '#fff'
-              }}
-              onMouseLeave={e => {
-                (e.currentTarget as HTMLElement).style.background = 'none'
-                ;(e.currentTarget as HTMLElement).style.color = '#a9abcd'
-              }}
+              className="w-full h-8 flex items-center justify-center rounded text-[#A6A69E] hover:text-[#EDEDEA] hover:bg-[#232320] cursor-pointer transition-colors"
             >
-              <PanelLeftOpen size={18} />
+              <PanelLeftOpen size={15} />
             </button>
           </div>
         )}
 
-        {/* Top nav items */}
-        <div style={{ marginBottom: 8 }}>
+        <div className="space-y-0.5 mb-4">
           {[
             {
-              icon: <Home size={18} />,
+              icon: <Home size={15} />,
               label: 'Main Workspace',
               onClick: () => {
                 if (workspaces && workspaces.length > 0) {
@@ -260,7 +192,7 @@ export function Sidebar({ isMobile = false }: SidebarProps) {
               },
             },
             {
-              icon: <Bell size={18} />,
+              icon: <Bell size={15} />,
               label: 'Notifications',
               onClick: () => {
                 toast.info('All Caught Up!', {
@@ -270,7 +202,7 @@ export function Sidebar({ isMobile = false }: SidebarProps) {
               },
             },
             {
-              icon: <Inbox size={18} />,
+              icon: <Inbox size={15} />,
               label: 'Inbox',
               onClick: () => {
                 toast.info('Inbox Cleared', {
@@ -284,138 +216,94 @@ export function Sidebar({ isMobile = false }: SidebarProps) {
               key={label}
               title={collapsed ? label : undefined}
               onClick={() => { onClick(); setMobileSidebarOpen(false) }}
-              style={{
-                padding: collapsed ? '8px 0' : '8px 12px',
-                gap: collapsed ? 0 : 12,
-                color: '#a9abcd',
-                fontSize: 14,
-                fontWeight: 500,
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: collapsed ? 'center' : 'flex-start',
-                borderRadius: 6,
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                transition: 'all .2s',
-                whiteSpace: 'nowrap',
-              }}
-              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = '#323956'; (e.currentTarget as HTMLElement).style.color = '#fff' }}
-              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'none'; (e.currentTarget as HTMLElement).style.color = '#a9abcd' }}
+              className={cn(
+                'w-full h-8 rounded flex items-center text-[13px] font-medium text-[#A6A69E] hover:text-[#EDEDEA] hover:bg-[#232320] cursor-pointer transition-colors whitespace-nowrap',
+                collapsed ? 'justify-center px-0' : 'gap-2.5 px-2'
+              )}
             >
-              <span style={{ color: '#a9abcd', flexShrink: 0 }}>{icon}</span>
-              {!collapsed && <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>}
+              <span className="shrink-0">{icon}</span>
+              {!collapsed && <span className="truncate">{label}</span>}
             </button>
           ))}
         </div>
 
-        {/* Divider */}
-        <div style={{ height: 1, background: '#3b4266', margin: '8px 0' }} />
-
-        {/* Workspaces section */}
-        <div style={{ marginTop: 8 }}>
+        {/* Çalışma Alanları */}
+        <div>
           <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: collapsed ? 'center' : 'space-between',
-              padding: collapsed ? '0 0 8px' : '0 12px 8px',
-              color: '#a9abcd',
-              fontSize: 12,
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: '0.5px',
-            }}
+            className={cn(
+              'flex items-center mb-1.5 text-[11px] font-semibold text-[#8A8A82]',
+              collapsed ? 'justify-center px-0' : 'justify-between px-2'
+            )}
           >
             {!collapsed && <span>Workspaces</span>}
             <button
               onClick={handleCreateWorkspace}
               title="Yeni çalışma alanı oluştur"
               aria-label="Yeni çalışma alanı oluştur"
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#a9abcd',
-                cursor: 'pointer',
-                padding: 4,
-                borderRadius: 4,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = '#fff'; (e.currentTarget as HTMLElement).style.background = '#323956' }}
-              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = '#a9abcd'; (e.currentTarget as HTMLElement).style.background = 'none' }}
+              className="w-5 h-5 rounded flex items-center justify-center text-[#A6A69E] hover:text-[#EDEDEA] hover:bg-[#232320] cursor-pointer transition-colors"
             >
-              <Plus size={15} />
+              <Plus size={13} />
             </button>
           </div>
 
-          {/* Personal Workspaces */}
-          {personalWorkspaces.map(ws => (
-            <button
-              key={ws.id}
-              title={collapsed ? ws.name : undefined}
-              onClick={() => { setActiveWorkspace(ws.id); setMobileSidebarOpen(false) }}
-              className={cn('w-full text-left')}
-              style={{
-                padding: collapsed ? '8px 0' : '7px 12px',
-                gap: collapsed ? 0 : 10,
-                fontSize: 14,
-                fontWeight: 500,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: collapsed ? 'center' : 'flex-start',
-                borderRadius: 6,
-                background: activeWorkspaceId === ws.id ? 'rgba(255,255,255,0.1)' : 'none',
-                color: activeWorkspaceId === ws.id ? '#fff' : '#a9abcd',
-                border: 'none',
-                cursor: 'pointer',
-                width: '100%',
-                transition: 'all .2s',
-              }}
-              onMouseEnter={e => { if (activeWorkspaceId !== ws.id) { (e.currentTarget as HTMLElement).style.background = '#323956'; (e.currentTarget as HTMLElement).style.color = '#fff' } }}
-              onMouseLeave={e => { if (activeWorkspaceId !== ws.id) { (e.currentTarget as HTMLElement).style.background = 'none'; (e.currentTarget as HTMLElement).style.color = '#a9abcd' } }}
-            >
-              <Hash size={16} style={{ flexShrink: 0, color: activeWorkspaceId === ws.id ? '#579bfc' : '#a9abcd' }} />
-              {!collapsed && <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ws.name}</span>}
-            </button>
-          ))}
+          <div className="space-y-0.5">
+            {personalWorkspaces.map((ws) => {
+              const active = activeWorkspaceId === ws.id
+              return (
+                <button
+                  key={ws.id}
+                  title={collapsed ? ws.name : undefined}
+                  onClick={() => { setActiveWorkspace(ws.id); setMobileSidebarOpen(false) }}
+                  className={cn(
+                    'w-full h-8 rounded flex items-center text-[13px] cursor-pointer transition-colors text-left',
+                    collapsed ? 'justify-center px-0' : 'gap-2.5 px-2',
+                    active
+                      ? 'bg-[#232320] text-[#EDEDEA] font-semibold shadow-[inset_2px_0_0_#D97706]'
+                      : 'text-[#A6A69E] font-medium hover:bg-[#232320] hover:text-[#EDEDEA]'
+                  )}
+                >
+                  <span
+                    className="w-2 h-2 rounded-[2px] shrink-0"
+                    style={{ background: active ? '#D97706' : '#57574F' }}
+                  />
+                  {!collapsed && <span className="flex-1 truncate">{ws.name}</span>}
+                </button>
+              )
+            })}
 
-          {/* Shared Workspaces */}
-          {sharedWorkspaces.map(ws => (
-            <button
-              key={ws.id}
-              title={collapsed ? ws.name : undefined}
-              onClick={() => { setActiveWorkspace(ws.id); setMobileSidebarOpen(false) }}
-              className={cn('w-full text-left')}
-              style={{
-                padding: collapsed ? '8px 0' : '7px 12px',
-                gap: collapsed ? 0 : 10,
-                fontSize: 14,
-                fontWeight: 500,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: collapsed ? 'center' : 'flex-start',
-                borderRadius: 6,
-                background: activeWorkspaceId === ws.id ? 'rgba(255,255,255,0.1)' : 'none',
-                color: activeWorkspaceId === ws.id ? '#fff' : '#a9abcd',
-                border: 'none',
-                cursor: 'pointer',
-                width: '100%',
-                transition: 'all .2s',
-              }}
-              onMouseEnter={e => { if (activeWorkspaceId !== ws.id) { (e.currentTarget as HTMLElement).style.background = '#323956'; (e.currentTarget as HTMLElement).style.color = '#fff' } }}
-              onMouseLeave={e => { if (activeWorkspaceId !== ws.id) { (e.currentTarget as HTMLElement).style.background = 'none'; (e.currentTarget as HTMLElement).style.color = '#a9abcd' } }}
-            >
-              <Briefcase size={16} style={{ flexShrink: 0, color: activeWorkspaceId === ws.id ? '#579bfc' : '#a9abcd' }} />
-              {!collapsed && <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ws.name}</span>}
-            </button>
-          ))}
+            {sharedWorkspaces.map((ws) => {
+              const active = activeWorkspaceId === ws.id
+              return (
+                <button
+                  key={ws.id}
+                  title={collapsed ? ws.name : undefined}
+                  onClick={() => { setActiveWorkspace(ws.id); setMobileSidebarOpen(false) }}
+                  className={cn(
+                    'w-full h-8 rounded flex items-center text-[13px] cursor-pointer transition-colors text-left',
+                    collapsed ? 'justify-center px-0' : 'gap-2.5 px-2',
+                    active
+                      ? 'bg-[#232320] text-[#EDEDEA] font-semibold shadow-[inset_2px_0_0_#D97706]'
+                      : 'text-[#A6A69E] font-medium hover:bg-[#232320] hover:text-[#EDEDEA]'
+                  )}
+                >
+                  <span
+                    className="w-2 h-2 rounded-[2px] shrink-0"
+                    style={{ background: active ? '#D97706' : '#4573A8' }}
+                  />
+                  {!collapsed && (
+                    <>
+                      <span className="flex-1 truncate">{ws.name}</span>
+                      <span className="text-[10.5px] text-[#8A8A82] shrink-0">shared</span>
+                    </>
+                  )}
+                </button>
+              )
+            })}
+          </div>
         </div>
       </div>
 
-      {/* Sağ kenar sürükleyerek boyutlandırma tutamacı (yalnızca masaüstü ve açıkken) */}
+      {/* Sağ kenar boyutlandırma tutamacı */}
       {!isMobile && !collapsed && (
         <div
           role="separator"
@@ -442,7 +330,7 @@ export function Sidebar({ isMobile = false }: SidebarProps) {
             style={{
               width: 2,
               height: '100%',
-              background: isResizing || isHandleHovered ? '#579bfc' : 'transparent',
+              background: isResizing || isHandleHovered ? '#D97706' : 'transparent',
               transition: 'background 0.15s ease',
             }}
           />

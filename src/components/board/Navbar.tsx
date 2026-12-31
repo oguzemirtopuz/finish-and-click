@@ -52,7 +52,10 @@ export function Navbar() {
       await updateWorkspace(activeWorkspace.id, { name: newName.trim() })
       const store = useBoardStore.getState()
       store.setWorkspaces(store.workspaces.map(w => w.id === activeWorkspace.id ? { ...w, name: newName.trim() } : w))
-    } catch (err: any) { alert('Error: ' + err.message) }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Error'
+      alert('Error: ' + msg)
+    }
   }
 
   async function handleDeleteWorkspace() {
@@ -64,86 +67,109 @@ export function Navbar() {
       const remaining = store.workspaces.filter(w => w.id !== activeWorkspace.id)
       store.setWorkspaces(remaining)
       if (remaining.length > 0) setActiveWorkspace(remaining[0].id)
-    } catch (err: any) { alert('Error: ' + err.message) }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Error'
+      alert('Error: ' + msg)
+    }
   }
 
   return (
-    <header className="shrink-0 bg-[#181b34] border-b border-[#3b4266] py-3 px-3 md:pt-6 md:pb-0 md:px-6">
-      {/* Başlık satırı — mobilde tek satır, taşma yok */}
-      <div className="flex items-center justify-between gap-2 md:gap-4 md:mb-6">
-        <div className="flex items-center gap-2 md:gap-4 min-w-0">
-          {/* Mobil hamburger menü butonu */}
+    <header className="shrink-0 bg-[#141413] pt-3 pb-2 px-4 md:pt-4 md:pb-2 md:px-7">
+      <div className="flex items-center justify-between gap-2 md:gap-4">
+        <div className="flex items-center gap-2 md:gap-3 min-w-0">
+          {/* Mobil menü butonu */}
           <button
             onClick={() => setMobileSidebarOpen(true)}
-            className="md:hidden flex items-center justify-center w-10 h-10 shrink-0 rounded-lg hover:bg-white/10 text-[#a9abcd] cursor-pointer"
+            className="md:hidden flex items-center justify-center w-9 h-9 shrink-0 rounded hover:bg-[#232320] text-[#A6A69E] hover:text-[#EDEDEA] cursor-pointer"
             aria-label="Menüyü aç"
           >
-            <Menu size={22} />
+            <Menu size={20} />
           </button>
+
           {activeWorkspace ? (
             <>
-              <h1 className="text-lg md:text-3xl font-bold text-white leading-tight truncate min-w-0">{activeWorkspace.name}</h1>
+              <div className="flex items-baseline gap-3 min-w-0">
+                <h1 className="font-heading text-lg md:text-[22px] font-bold text-[#EDEDEA] leading-tight tracking-tight truncate min-w-0">
+                  {activeWorkspace.name}
+                </h1>
+                <span className="hidden sm:inline text-xs text-[#8A8A82] shrink-0">
+                  {activeWorkspace.type === 'shared' ? 'Shared workspace' : 'Personal workspace'}
+                </span>
+              </div>
               <DropdownPortal
                 trigger={
-                  <button className="flex items-center justify-center w-8 h-8 shrink-0 rounded hover:bg-white/10 text-[#a9abcd] cursor-pointer" >
-                    <MoreHorizontal size={18} />
+                  <button
+                    aria-label="Workspace options"
+                    className="flex items-center justify-center w-7 h-7 shrink-0 rounded hover:bg-[#232320] text-[#A6A69E] hover:text-[#EDEDEA] cursor-pointer"
+                  >
+                    <MoreHorizontal size={16} />
                   </button>
                 }
                 width={160}
               >
-                <div style={{ padding: 4 }}>
-                  <button onClick={handleRenameWorkspace} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', fontSize: 13, color: '#374151', background: 'none', border: 'none', cursor: 'pointer', borderRadius: 4 }}
-                    onMouseEnter={e => (e.currentTarget.style.background = '#f3f4f6')} onMouseLeave={e => (e.currentTarget.style.background = 'none')}>
-                    <Pencil size={13} /> Rename
+                <div className="p-1">
+                  <button
+                    onClick={handleRenameWorkspace}
+                    className="w-full flex items-center gap-2 px-2.5 py-1.5 text-[12.5px] text-[#EDEDEA] hover:bg-[#232320] rounded cursor-pointer transition-colors"
+                  >
+                    <Pencil size={13} className="text-[#A6A69E]" /> Rename
                   </button>
-                  <button onClick={handleDeleteWorkspace} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', fontSize: 13, color: '#dc2626', background: 'none', border: 'none', cursor: 'pointer', borderRadius: 4 }}
-                    onMouseEnter={e => (e.currentTarget.style.background = '#fef2f2')} onMouseLeave={e => (e.currentTarget.style.background = 'none')}>
+                  <button
+                    onClick={handleDeleteWorkspace}
+                    className="w-full flex items-center gap-2 px-2.5 py-1.5 text-[12.5px] text-[#F2A6A0] hover:bg-[#B8453B]/15 rounded cursor-pointer transition-colors"
+                  >
                     <Trash2 size={13} /> Delete
                   </button>
                 </div>
               </DropdownPortal>
             </>
           ) : (
-            <h1 className="text-lg md:text-3xl font-bold text-white truncate min-w-0">New Custom Board</h1>
+            <h1 className="font-heading text-lg md:text-[22px] font-bold text-[#EDEDEA] truncate min-w-0">
+              New Custom Board
+            </h1>
           )}
         </div>
 
-        {/* Aksiyonlar — mobilde kompakt ikon butonlar */}
-        <div className="flex items-center gap-2 md:gap-4 shrink-0">
+        {/* Sağ aksiyonlar */}
+        <div className="flex items-center gap-2 shrink-0">
           {activeWorkspace && (
             <button
               onClick={() => setInviteModalOpen(true)}
-              className="flex items-center justify-center gap-2 w-10 h-10 md:w-auto md:h-auto md:px-4 md:py-2 text-sm font-medium text-white bg-transparent border border-[#3b4266] rounded-lg md:rounded cursor-pointer transition-colors hover:bg-[#323956]"
+              className="flex items-center justify-center gap-1.5 w-9 h-9 md:w-auto md:h-8 md:px-3 text-[12.5px] font-semibold text-[#EDEDEA] bg-[#1C1C1A] border border-[#2B2B27] rounded cursor-pointer transition-colors hover:bg-[#232320]"
             >
-              <UserPlus size={18} className="md:w-4 md:h-4" />
+              <UserPlus size={15} />
               <span className="hidden md:inline">Invite</span>
             </button>
           )}
           <button
             onClick={handleCreateWorkspace}
-            className="flex items-center justify-center gap-2 w-10 h-10 md:w-auto md:h-auto md:px-4 md:py-2 text-sm font-medium text-white bg-[#579bfc] hover:bg-[#3b82f6] border-none rounded-lg md:rounded cursor-pointer transition-colors whitespace-nowrap"
+            className="flex items-center justify-center gap-1.5 w-9 h-9 md:w-auto md:h-8 md:px-3 text-[12.5px] font-semibold text-[#EDEDEA] bg-[#1C1C1A] border border-[#2B2B27] hover:bg-[#232320] rounded cursor-pointer transition-colors whitespace-nowrap"
           >
-            <Plus size={18} className="md:w-4 md:h-4" />
+            <Plus size={15} />
             <span className="hidden md:inline">New Board</span>
           </button>
 
-          {/* Avatar — dokunmatik dostu boyut */}
           <DropdownPortal
             trigger={
-              <div className="shrink-0 w-10 h-10 md:w-9 md:h-9 rounded-full bg-[#6366f1] flex items-center justify-center text-white text-sm font-bold cursor-pointer">
+              <button
+                aria-label="Account menu"
+                className="shrink-0 w-9 h-9 md:w-8 md:h-8 rounded bg-[#2F2F2A] border border-[#3B3B35] flex items-center justify-center text-[#EDEDEA] text-xs font-semibold cursor-pointer hover:bg-[#3A3A34] transition-colors"
+              >
                 {userEmail.charAt(0).toUpperCase()}
-              </div>
+              </button>
             }
-            width={200}
+            width={210}
           >
-            <div style={{ padding: 8 }}>
-              <div style={{ padding: '8px', borderBottom: '1px solid #f3f4f6', marginBottom: 4 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#111827' }}>My Account</div>
-                <div style={{ fontSize: 12, color: '#6b7280', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{userEmail}</div>
+            <div className="p-1">
+              <div className="px-2.5 py-2 border-b border-[#242420] mb-1">
+                <div className="text-xs font-semibold text-[#EDEDEA]">My Account</div>
+                <div className="text-[11.5px] text-[#A6A69E] truncate">{userEmail}</div>
               </div>
-              <button onClick={handleSignOut} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: '8px', fontSize: 13, color: '#dc2626', background: 'none', border: 'none', cursor: 'pointer', borderRadius: 4 }}
-                onMouseEnter={e => (e.currentTarget.style.background = '#fef2f2')} onMouseLeave={e => (e.currentTarget.style.background = 'none')}>
-                <LogOut size={14} /> Log Out
+              <button
+                onClick={handleSignOut}
+                className="w-full flex items-center gap-2 px-2.5 py-1.5 text-[12.5px] text-[#F2A6A0] hover:bg-[#B8453B]/15 rounded cursor-pointer transition-colors"
+              >
+                <LogOut size={13} /> Log Out
               </button>
             </div>
           </DropdownPortal>
