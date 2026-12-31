@@ -165,51 +165,47 @@ export function SubTaskRow({ task, isLast }: Props) {
 
   return (
     <div ref={setNodeRef} style={style} {...attributes}>
-      <div className="flex items-stretch border-b border-[#1D1F2B] bg-[#0F111A] hover:bg-[#1D1F2B] transition-colors group/subtask relative">
-        {/* Yapışkan sol kısım — yatay kaydırmada alt görev adı sabit kalır */}
-        <div className="md:sticky md:left-0 md:z-10 flex items-stretch bg-[#0F111A] group-hover/subtask:bg-[#1D1F2B]">
-          {/* Stripe */}
+      <div className="flex items-stretch border-b border-[#242420] bg-[#181816] hover:bg-[#1C1C1A] transition-colors group/subtask relative h-9">
+        <div className="md:sticky md:left-0 md:z-10 flex items-stretch bg-[#181816] group-hover/subtask:bg-[#1C1C1A]">
           <div style={{ width: STRIPE_W }} className="shrink-0 bg-transparent" />
 
-          {/* Drag Handle */}
-          <div 
+          <div
             {...listeners}
             style={{ width: GRIP_W }}
-            className="flex items-center justify-center shrink-0 cursor-grab active:cursor-grabbing text-gray-600 hover:text-blue-500 transition-colors group-hover/subtask:opacity-100 opacity-20"
+            className="flex items-center justify-center shrink-0 cursor-grab active:cursor-grabbing text-[#6E6E68] hover:text-[#D97706] transition-colors group-hover/subtask:opacity-100 opacity-20"
           >
-            <GripVertical size={14} />
+            <GripVertical size={13} />
           </div>
 
-          {/* Left connector line + checkbox */}
           <div className="relative shrink-0" style={{ width: CHECKBOX_W }}>
-            <div className="absolute left-[50%] top-0 w-px bg-[#1D1F2B]" style={{ height: isLast ? '50%' : '100%' }} />
-            <div className="absolute left-[50%] top-[50%] h-px bg-[#1D1F2B]" style={{ width: '50%' }} />
+            <div className="absolute left-[50%] top-0 w-px bg-[#2B2B27]" style={{ height: isLast ? '50%' : '100%' }} />
+            <div className="absolute left-[50%] top-[50%] h-px bg-[#2B2B27]" style={{ width: '50%' }} />
             <div className="absolute inset-0 flex items-center justify-end pr-1">
               <input
                 type="checkbox"
-                className="accent-blue-600 cursor-pointer w-3 h-3"
+                className="accent-[#D97706] cursor-pointer w-3 h-3"
                 checked={effectiveStatus === 'done'}
                 onChange={() => update('status', effectiveStatus === 'done' ? 'todo' : 'done')}
               />
             </div>
           </div>
 
-          {/* Title */}
-          <div className="flex items-center gap-2 shrink-0 px-4 py-3 border-r-[1px] border-solid border-gray-600 min-w-0 overflow-hidden" style={{ width: titleWidth }}>
+          <div className="flex items-center gap-2 shrink-0 px-3 min-w-0 overflow-hidden" style={{ width: titleWidth }}>
             {editingTitle ? (
               <input
-                autoFocus value={title}
+                autoFocus
+                value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 onBlur={commitTitle}
                 onKeyDown={(e) => e.key === 'Enter' && commitTitle()}
                 maxLength={255}
-                className="flex-1 text-xs outline-none bg-transparent border-b border-blue-400 py-0.5"
+                className="flex-1 text-xs outline-none bg-transparent border-b border-[#D97706] py-0.5 text-[#EDEDEA]"
               />
             ) : (
               <span
                 onDoubleClick={() => setEditingTitle(true)}
                 onClick={() => setSelectedTaskId(task.id)}
-                className="flex-1 text-xs text-gray-400 truncate cursor-pointer hover:text-blue-400 transition-colors group-hover/subtask:text-white"
+                className="flex-1 text-xs text-[#A6A69E] truncate cursor-pointer hover:text-[#EDEDEA] transition-colors"
                 style={{ textDecoration: effectiveStatus === 'done' ? 'line-through' : 'none' }}
               >
                 {task.title}
@@ -217,7 +213,7 @@ export function SubTaskRow({ task, isLast }: Props) {
             )}
             <button
               onClick={handleDelete}
-              className="shrink-0 text-gray-300 hover:text-red-500 opacity-0 group-hover/subtask:opacity-100 transition-all ml-auto"
+              className="shrink-0 text-[#8A8A82] hover:text-[#F2A6A0] opacity-0 group-hover/subtask:opacity-100 transition-opacity ml-auto cursor-pointer"
               title="Delete Subtask"
             >
               <Trash2 size={11} />
@@ -228,8 +224,8 @@ export function SubTaskRow({ task, isLast }: Props) {
                 <button
                   disabled={isMoving}
                   className={cn(
-                    "shrink-0 ml-1 text-gray-400 hover:text-blue-400 opacity-0 group-hover/subtask:opacity-100 transition-all",
-                    isMoving && "animate-pulse"
+                    'shrink-0 ml-1 text-[#8A8A82] hover:text-[#EDEDEA] opacity-0 group-hover/subtask:opacity-100 transition-opacity cursor-pointer',
+                    isMoving && 'animate-pulse'
                   )}
                   title="Move to Group/Workspace"
                 >
@@ -239,47 +235,46 @@ export function SubTaskRow({ task, isLast }: Props) {
               width={220}
             >
               <div className="max-h-64 overflow-y-auto">
-                <div className="p-2 border-b border-gray-100/10 bg-[#1A1F36]">
-                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Move to which group?</span>
+                <div className="px-3 py-1.5 border-b border-[#242420]">
+                  <span className="text-[11px] font-semibold text-[#8A8A82]">Move to which group?</span>
                 </div>
-                <div className="py-1">
+                <div className="p-1">
                   {allGroups.length === 0 && otherWorkspaces.length === 0 && (
-                    <div className="px-3 py-2 text-[11px] text-gray-500 italic">No other target found.</div>
+                    <div className="px-2.5 py-2 text-xs text-[#8A8A82]">No other target found.</div>
                   )}
                   {allGroups.map(g => (
                     <button
                       key={g.id}
                       onMouseDown={(e) => { e.preventDefault(); handleMoveToGroup(g.id) }}
-                      className="w-full flex items-center justify-between px-3 py-2 text-xs text-gray-300 hover:bg-[#20263c] hover:text-white transition-colors text-left"
+                      className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs text-[#EDEDEA] hover:bg-[#232320] rounded transition-colors text-left cursor-pointer"
                     >
                       <span className="truncate pr-2">↳ {g.name}</span>
                     </button>
                   ))}
 
-                  {/* Root Tasks (Potential Parents) */}
-                  <div className="px-2 py-1 mt-1 border-t border-gray-100/10 bg-[#1A1F36]">
-                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Under which task?</span>
+                  <div className="px-2.5 py-1 mt-1 border-t border-[#242420]">
+                    <span className="text-[11px] font-semibold text-[#8A8A82]">Under which task?</span>
                   </div>
                   {groups.map(g => {
                     const groupTasks = tasks.filter(t => t.group_id === g.id && !t.parent_id)
                     if (groupTasks.length === 0) return null
                     return (
                       <div key={g.id}>
-                        <div className="px-3 py-1 text-[9px] text-gray-500 font-medium bg-black/20 uppercase tracking-tight">{g.name}</div>
+                        <div className="px-2.5 py-1 text-[10px] text-[#8A8A82] font-medium bg-[#141413]">{g.name}</div>
                         {groupTasks.map(gt => (
                           <button
                             key={gt.id}
                             disabled={gt.id === task.parent_id}
                             onMouseDown={(e) => { e.preventDefault(); handleMoveToParent(gt.id) }}
                             className={cn(
-                              "w-full flex items-center justify-between px-4 py-1.5 text-[11px] transition-colors text-left",
-                              gt.id === task.parent_id 
-                                ? "text-blue-400 bg-blue-500/5 cursor-default" 
-                                : "text-gray-300 hover:bg-[#20263c] hover:text-white"
+                              'w-full flex items-center justify-between px-3 py-1.5 text-[11.5px] rounded transition-colors text-left cursor-pointer',
+                              gt.id === task.parent_id
+                                ? 'text-[#D97706] bg-[#D97706]/10 cursor-default'
+                                : 'text-[#EDEDEA] hover:bg-[#232320]'
                             )}
                           >
                             <span className="truncate">→ {gt.title}</span>
-                            {gt.id === task.parent_id && <span className="text-[8px] bg-blue-500/20 px-1 rounded">Current</span>}
+                            {gt.id === task.parent_id && <span className="text-[9px] bg-[#D97706]/20 px-1 rounded-[2px]">Current</span>}
                           </button>
                         ))}
                       </div>
@@ -288,17 +283,17 @@ export function SubTaskRow({ task, isLast }: Props) {
 
                   {otherWorkspaces.length > 0 && (
                     <>
-                      <div className="px-2 py-1 mt-1 border-t border-gray-100/10 bg-[#1A1F36]">
-                        <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Other Workspaces</span>
+                      <div className="px-2.5 py-1 mt-1 border-t border-[#242420]">
+                        <span className="text-[11px] font-semibold text-[#8A8A82]">Other Workspaces</span>
                       </div>
                       {otherWorkspaces.map(ws => (
                         <button
                           key={ws.id}
                           onMouseDown={(e) => { e.preventDefault(); handleMoveToWorkspace(ws.id) }}
-                          className="w-full flex items-center justify-between px-3 py-2 text-xs text-gray-300 hover:bg-[#20263c] hover:text-white transition-colors text-left"
+                          className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs text-[#EDEDEA] hover:bg-[#232320] rounded transition-colors text-left cursor-pointer"
                         >
                           <span className="truncate pr-2">{ws.name}</span>
-                          <span className="text-[9px] px-1.5 py-0.5 rounded bg-gray-100/10 text-gray-400 font-medium shrink-0">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-[2px] bg-[#232320] text-[#A6A69E] font-medium shrink-0">
                             {ws.type === 'personal' ? 'Personal' : 'Shared'}
                           </span>
                         </button>
@@ -309,9 +304,6 @@ export function SubTaskRow({ task, isLast }: Props) {
               </div>
             </DropdownPortal>
           </div>
-
-          {/* Yapışkan alanın sağ gölgesi */}
-          <div className="hidden md:block absolute right-0 top-0 bottom-0 w-2 bg-gradient-to-r from-transparent to-black/20 translate-x-full pointer-events-none" />
         </div>
 
         {columns.filter((c) => c.visible && c.id !== 'title').map((col) => {
@@ -330,13 +322,13 @@ export function SubTaskRow({ task, isLast }: Props) {
             <button
               onClick={() => setSelectedTaskId(task.id)}
               className={cn(
-                "p-1 rounded transition-colors",
+                'p-1 rounded transition-colors cursor-pointer',
                 hasNote
-                  ? "text-blue-500 bg-blue-500/10 hover:bg-blue-500/20"
-                  : "text-[#808191] hover:bg-[#252836] hover:text-blue-400"
+                  ? 'text-[#D97706] bg-[#D97706]/10 hover:bg-[#D97706]/20'
+                  : 'text-[#8A8A82] hover:bg-[#232320] hover:text-[#EDEDEA]'
               )}
             >
-              <MessageSquare size={14} fill={hasNote ? "currentColor" : "none"} />
+              <MessageSquare size={13} fill={hasNote ? 'currentColor' : 'none'} />
             </button>
           )
 
@@ -344,10 +336,7 @@ export function SubTaskRow({ task, isLast }: Props) {
             <div
               key={col.id}
               style={{ width: col.width }}
-              className={cn(
-                "shrink-0 flex items-stretch border-r-[1px] border-solid border-gray-600",
-                (col.id === 'status' || col.id === 'priority') ? "p-0" : "px-2 py-2"
-              )}
+              className="shrink-0 flex items-center justify-center px-1.5"
             >
               <div className="w-full h-full flex items-center justify-center">
                 {content}
@@ -356,7 +345,6 @@ export function SubTaskRow({ task, isLast }: Props) {
           )
         })}
 
-        {/* Right symmetry bar */}
         <div style={{ width: STRIPE_W }} className="shrink-0 bg-transparent" />
       </div>
     </div>

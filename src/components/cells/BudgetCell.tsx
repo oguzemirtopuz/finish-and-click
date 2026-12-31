@@ -28,7 +28,7 @@ export function BudgetCell({ value, onChange }: Props) {
         onBlur={commit}
         onKeyDown={(e) => e.key === 'Enter' && commit()}
         maxLength={15}
-        className="w-full text-xs outline-none border-b border-blue-400 bg-transparent px-1 py-0.5"
+        className="w-full text-xs text-right tabular-nums outline-none border-b border-[#D97706] bg-transparent px-1 py-0.5 text-[#EDEDEA]"
         placeholder="0"
       />
     )
@@ -37,7 +37,7 @@ export function BudgetCell({ value, onChange }: Props) {
   return (
     <span
       onDoubleClick={() => { setRaw(value?.toString() ?? ''); setEditing(true) }}
-      className="text-xs text-gray-700 cursor-default px-1 font-medium hover:text-blue-600 transition-colors"
+      className="text-xs text-[#A6A69E] hover:text-[#EDEDEA] cursor-default px-1 font-medium tabular-nums transition-colors"
     >
       {display}
     </span>

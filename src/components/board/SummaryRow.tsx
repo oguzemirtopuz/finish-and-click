@@ -44,27 +44,23 @@ export function SummaryRow({ tasks, columns, groupColor }: Props) {
 
   return (
     <div
-      className="flex items-stretch border-t border-[#1D1F2B] bg-[#0F111A] text-[11px] text-[#808191] font-medium rounded-b-md"
+      className="flex items-stretch border-t border-[#2B2B27] bg-[#141413] text-[11px] text-[#A6A69E] font-medium"
     >
       {/* Yapışkan sol kısım */}
-      <div className="md:sticky md:left-0 md:z-10 flex items-stretch bg-[#0F111A]">
-        {/* Sol renkli şerit — başlık/satır ile aynı */}
-        <div style={{ width: STRIPE_W, background: `${groupColor}40` }} className="shrink-0 self-stretch" />
-        {/* Tutamaç boşluğu — hizalama için */}
+      <div className="md:sticky md:left-0 md:z-10 flex items-stretch bg-[#141413]">
+        <div style={{ width: STRIPE_W, background: `${groupColor}45` }} className="shrink-0 self-stretch" />
         <div style={{ width: GRIP_W }} className="shrink-0" />
-        {/* Onay kutusu boşluğu */}
         <div style={{ width: CHECKBOX_W }} className="shrink-0" />
 
-        {/* Başlık sütunu (sticky içinde) */}
         {(() => {
           const titleCol = visibleCols.find((c) => c.id === 'title')
           if (!titleCol) return null
           return (
             <div
-              className="shrink-0 px-4 py-2 flex items-center border-r-[1px] border-solid border-gray-600 justify-start"
+              className="shrink-0 px-3 py-2 flex items-center justify-start"
               style={{ width: titleCol.width }}
             >
-              <span className="text-[#808191] font-semibold w-full pr-4">
+              <span className="text-[#8A8A82] font-semibold tabular-nums">
                 {root.length} items
               </span>
             </div>
@@ -78,55 +74,51 @@ export function SummaryRow({ tasks, columns, groupColor }: Props) {
         if (col.id === 'status') {
           const total = root.length
           content = (
-            <div className="flex h-8 w-full rounded-md overflow-hidden bg-[#20263c] shadow-inner">
+            <div className="flex h-2 w-full rounded-[2px] overflow-hidden bg-[#232320]">
               {Object.entries(statusMap).map(([s, cnt]) => {
                 const cfg = STATUS_CONFIG[s as keyof typeof STATUS_CONFIG]
                 const width = (cnt / total) * 100
                 return cfg && cnt > 0 ? (
                   <div
                     key={s}
-                    className="h-full flex items-center justify-center text-[10px] text-white font-bold transition-all hover:brightness-110 relative group/stat"
+                    className="h-full relative group/stat"
                     style={{
                       width: `${width}%`,
                       background: cfg.bg,
                     }}
-                  >
-                    {width > 20 ? cnt : ''}
-                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 bg-gray-800 text-white rounded text-[10px] opacity-0 group-hover/stat:opacity-100 pointer-events-none whitespace-nowrap z-50">
-                      {cfg.label}: {cnt} ({Math.round(width)}%)
-                    </div>
-                  </div>
+                    title={`${cfg.label}: ${cnt} (${Math.round(width)}%)`}
+                  />
                 ) : null
               })}
             </div>
           )
         } else if (col.id === 'progress') {
           content = (
-            <div className="flex items-center justify-center gap-1.5 w-full">
-              <div className="w-16 h-1.5 bg-[#20263c] rounded-full overflow-hidden">
+            <div className="flex items-center justify-center gap-1.5 w-full tabular-nums">
+              <div className="w-14 h-1.5 bg-[#232320] rounded-[2px] overflow-hidden">
                 <div
-                  className="h-full rounded-full transition-all"
+                  className="h-full rounded-[2px] transition-all"
                   style={{
                     width: `${avgProgress}%`,
-                    background: avgProgress === 100 ? '#00c875' : '#0073ea',
+                    background: avgProgress === 100 ? '#2D8A68' : '#D97706',
                   }}
                 />
               </div>
-              <span>{avgProgress}%</span>
+              <span className="text-[#EDEDEA]">{avgProgress}%</span>
             </div>
           )
         } else if (col.id === 'budget') {
           content = (
-            <span className="font-semibold text-gray-300 w-full text-center">
+            <span className="font-semibold text-[#EDEDEA] w-full text-center tabular-nums">
               {totalBudget > 0
-                ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(totalBudget)
+                ? new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(totalBudget)
                 : '—'}
             </span>
           )
         } else if (col.id === 'rating') {
           content = (
-            <span className="w-full text-center">
-              {avgRating != null ? `⭐ ${avgRating}` : '—'}
+            <span className="w-full text-center tabular-nums text-[#A6A69E]">
+              {avgRating != null ? `${avgRating} / 5` : '—'}
             </span>
           )
         } else {
@@ -136,7 +128,7 @@ export function SummaryRow({ tasks, columns, groupColor }: Props) {
         return (
           <div
             key={col.id}
-            className="shrink-0 px-4 py-2 flex items-center border-r-[1px] border-solid border-gray-600 justify-center"
+            className="shrink-0 px-2 py-2 flex items-center justify-center"
             style={{ width: col.width }}
           >
             {content}

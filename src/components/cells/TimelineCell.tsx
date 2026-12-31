@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { format, parseISO } from 'date-fns'
 import { tr } from 'date-fns/locale'
-import { Calendar } from 'lucide-react'
+import { Calendar, Check } from 'lucide-react'
 
 interface Props {
   startDate: string | null
@@ -21,7 +21,7 @@ export function TimelineCell({ startDate, endDate, onChange }: Props) {
 
   if (!editing) {
     const label = startDate && endDate
-      ? `${fmt(startDate)} → ${fmt(endDate)}`
+      ? `${fmt(startDate)} – ${fmt(endDate)}`
       : startDate ? fmt(startDate)
       : endDate ? fmt(endDate)
       : '—'
@@ -33,9 +33,9 @@ export function TimelineCell({ startDate, endDate, onChange }: Props) {
           setLocalEnd(endDate ?? '')
           setEditing(true)
         }}
-        className="flex items-center justify-center gap-1 text-xs text-gray-500 hover:text-blue-600 transition-colors w-full px-1"
+        className="flex items-center justify-center gap-1.5 text-xs text-[#A6A69E] hover:text-[#EDEDEA] transition-colors w-full px-1 tabular-nums cursor-pointer"
       >
-        <Calendar size={12} className="flex-shrink-0" />
+        <Calendar size={12} className="shrink-0 text-[#8A8A82]" />
         <span className="truncate">{label}</span>
       </button>
     )
@@ -47,20 +47,21 @@ export function TimelineCell({ startDate, endDate, onChange }: Props) {
         type="date"
         value={localStart}
         onChange={(e) => setLocalStart(e.target.value)}
-        className="text-xs border border-blue-300 rounded px-1 py-0.5 w-[100px] outline-none"
+        className="text-[11px] bg-[#1C1C1A] border border-[#2B2B27] focus:border-[#D97706] text-[#EDEDEA] rounded px-1 py-0.5 w-[96px] outline-none"
       />
-      <span className="text-gray-400 text-xs">→</span>
+      <span className="text-[#8A8A82] text-xs">–</span>
       <input
         type="date"
         value={localEnd}
         onChange={(e) => setLocalEnd(e.target.value)}
-        className="text-xs border border-blue-300 rounded px-1 py-0.5 w-[100px] outline-none"
+        className="text-[11px] bg-[#1C1C1A] border border-[#2B2B27] focus:border-[#D97706] text-[#EDEDEA] rounded px-1 py-0.5 w-[96px] outline-none"
       />
       <button
         onClick={() => { onChange(localStart || null, localEnd || null); setEditing(false) }}
-        className="text-xs bg-blue-600 text-white px-2 py-0.5 rounded hover:bg-blue-700"
+        aria-label="Save dates"
+        className="flex items-center justify-center w-6 h-6 bg-[#D97706] text-[#141413] rounded hover:bg-[#C26A05] cursor-pointer"
       >
-        ✓
+        <Check size={12} strokeWidth={2.6} />
       </button>
     </div>
   )

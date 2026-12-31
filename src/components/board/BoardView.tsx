@@ -22,6 +22,7 @@ import {
 } from '@dnd-kit/sortable'
 import { updateTasksOrder, recalculateProgress } from '../../lib/supabase'
 import { toast } from 'sonner'
+import { LayoutList } from 'lucide-react'
 
 export function BoardView() {
   const { groups, tasks, setTasks, viewMode, sortColumn, sortDirection } = useBoardStore()
@@ -172,7 +173,7 @@ export function BoardView() {
   const empty = groups.length === 0
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#181b34' }}>
+    <div className="flex flex-col h-full bg-[#141413]">
       <ViewTabs />
       <Toolbar search={search} onSearch={setSearch} />
 
@@ -182,17 +183,17 @@ export function BoardView() {
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
       >
-        <div style={{ flex: 1, overflow: 'auto' }}>
+        <div className="flex-1 overflow-auto">
           {empty ? (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 256, color: '#6b7280' }}>
-              <div style={{ fontSize: 48, marginBottom: 16 }}>📋</div>
-              <p style={{ fontSize: 16, fontWeight: 500, color: '#d1d5db', marginBottom: 4 }}>No groups yet</p>
-              <p style={{ fontSize: 14, marginBottom: 12 }}>Add "New Group" from Toolbar</p>
+            <div className="flex flex-col items-center justify-center h-64 text-[#8A8A82] px-4 text-center">
+              <LayoutList size={32} className="mb-3 text-[#6E6E68]" strokeWidth={1.6} />
+              <p className="text-[15px] font-semibold text-[#EDEDEA] mb-1">No groups yet</p>
+              <p className="text-[13px] text-[#A6A69E]">Click "New Group" in the toolbar to add your first section.</p>
             </div>
           ) : viewMode === 'kanban' ? (
             <KanbanView />
           ) : (
-            <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16, width: 'fit-content', minWidth: 'min-content' }}>
+            <div className="p-4 md:px-7 md:py-5 flex flex-col gap-6 w-fit min-w-full">
               {groups.map((group) => (
                 <GroupRow
                   key={group.id}
@@ -206,7 +207,7 @@ export function BoardView() {
         </div>
         <DragOverlay>
           {activeId ? (
-            <div className="bg-[#1D1F2B] p-4 rounded shadow-xl border border-blue-500 opacity-80 text-white text-sm">
+            <div className="bg-[#1C1C1A] px-3.5 py-2.5 rounded border border-[#D97706] shadow-[0_12px_28px_rgba(0,0,0,0.5)] text-[#EDEDEA] text-sm font-medium">
               {tasks.find(t => t.id === activeId)?.title}
             </div>
           ) : null}

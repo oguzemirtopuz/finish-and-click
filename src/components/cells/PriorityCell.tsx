@@ -1,12 +1,13 @@
+import { Check } from 'lucide-react'
 import { DropdownPortal } from '../ui/DropdownPortal'
 
 type PriorityKey = 'low' | 'medium' | 'high' | 'critical'
 
-const PRIORITY_CONFIG: Record<PriorityKey, { label: string; color: string; bg: string }> = {
-  low:      { label: 'Low',    color: '#ffffff', bg: '#579bfc' },
-  medium:   { label: 'Medium',     color: '#ffffff', bg: '#a25ddc' },
-  high:     { label: 'High',   color: '#ffffff', bg: '#401694' },
-  critical: { label: 'Critical',   color: '#ffffff', bg: '#333333' },
+const PRIORITY_CONFIG: Record<PriorityKey, { label: string; bar: string; text: string }> = {
+  low:      { label: 'Low',      bar: '#6E6E68', text: '#A6A69E' },
+  medium:   { label: 'Medium',   bar: '#C27816', text: '#EDEDEA' },
+  high:     { label: 'High',     bar: '#B8453B', text: '#EDEDEA' },
+  critical: { label: 'Critical', bar: '#E05246', text: '#F2A6A0' },
 }
 
 const ORDER: PriorityKey[] = ['low', 'medium', 'high', 'critical']
@@ -21,39 +22,40 @@ export function PriorityCell({ value, onChange }: Props) {
   const cfg = PRIORITY_CONFIG[key]
 
   const trigger = (
-    <div
-      className="flex items-center justify-center text-[13px] font-bold w-full h-full text-white cursor-pointer hover:brightness-110 transition-all border-l border-white/20"
-      style={{ background: cfg.bg }}
-    >
-      {cfg.label}
+    <div className="flex items-center justify-center gap-1.5 text-xs font-medium w-full h-7 px-2 rounded-[3px] cursor-pointer hover:bg-[#232320] transition-colors">
+      <span className="w-[3px] h-3 rounded-[1px] shrink-0" style={{ background: cfg.bar }} />
+      <span style={{ color: cfg.text }}>{cfg.label}</span>
     </div>
   )
 
   return (
-    <DropdownPortal trigger={trigger} width={152} wrapperClassName="w-full h-full cursor-pointer">
-      <div className="px-2 pb-1 pt-2">
-        <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest px-1 mb-1">Select Priority</p>
+    <DropdownPortal
+      trigger={trigger}
+      width={156}
+      wrapperClassName="w-full h-full flex items-center justify-center cursor-pointer"
+    >
+      <div className="px-2.5 pb-1 pt-1.5 border-b border-[#242420] mb-1">
+        <p className="text-[11px] font-semibold text-[#8A8A82]">Select Priority</p>
       </div>
-      {ORDER.map((p) => {
-        const c = PRIORITY_CONFIG[p]
-        const active = p === key
-        return (
-          <button
-            key={p}
-            onMouseDown={(e) => { e.preventDefault(); onChange(p) }}
-            className="w-full flex items-center gap-2.5 px-3 py-2 text-xs hover:bg-[#20263c] transition-colors rounded"
-          >
-            <span
-              className="w-3 h-3 rounded-sm flex-shrink-0"
-              style={{ background: c.color }}
-            />
-            <span className={`flex-1 text-left font-medium ${active ? 'text-white' : 'text-gray-400'}`}>
-              {c.label}
-            </span>
-            {active && <span className="text-blue-500 text-[10px]">✓</span>}
-          </button>
-        )
-      })}
+      <div className="px-1">
+        {ORDER.map((p) => {
+          const c = PRIORITY_CONFIG[p]
+          const active = p === key
+          return (
+            <button
+              key={p}
+              onMouseDown={(e) => { e.preventDefault(); onChange(p) }}
+              className="w-full flex items-center gap-2.5 px-2.5 py-1.5 text-[12.5px] hover:bg-[#232320] transition-colors rounded cursor-pointer"
+            >
+              <span className="w-[3px] h-3 rounded-[1px] shrink-0" style={{ background: c.bar }} />
+              <span className={`flex-1 text-left font-medium ${active ? 'text-[#EDEDEA]' : 'text-[#A6A69E]'}`}>
+                {c.label}
+              </span>
+              {active && <Check size={13} className="text-[#D97706]" />}
+            </button>
+          )
+        })}
+      </div>
     </DropdownPortal>
   )
 }

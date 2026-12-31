@@ -13,11 +13,12 @@ export function RatingCell({ value, onChange }: Props) {
         <button
           key={n}
           onClick={() => onChange(n === current ? 0 : n)}
-          className="hover:scale-110 transition-transform"
+          aria-label={`Rate ${n} of 5`}
+          className="cursor-pointer transition-colors"
         >
           <Star
             size={13}
-            className={n <= current ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}
+            className={n <= current ? 'text-[#D97706] fill-[#D97706]' : 'text-[#3A3A35] hover:text-[#6E6E68]'}
           />
         </button>
       ))}
