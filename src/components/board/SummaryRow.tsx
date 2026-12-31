@@ -44,20 +44,20 @@ export function SummaryRow({ tasks, columns, groupColor }: Props) {
 
   return (
     <div
-      className="flex items-stretch border-t border-[#2B2B27] bg-[#141413] text-[11px] text-[#A6A69E] font-medium"
+      className="flex items-stretch border-t border-b border-[#2B2B27] bg-[#171715] text-[11px] text-[#A6A69E] font-medium"
     >
       {/* Yapışkan sol kısım */}
-      <div className="md:sticky md:left-0 md:z-10 flex items-stretch bg-[#141413]">
+      <div className="md:sticky md:left-0 md:z-10 flex items-stretch bg-[#171715]">
         <div style={{ width: STRIPE_W, background: `${groupColor}45` }} className="shrink-0 self-stretch" />
         <div style={{ width: GRIP_W }} className="shrink-0" />
-        <div style={{ width: CHECKBOX_W }} className="shrink-0" />
+        <div style={{ width: CHECKBOX_W }} className="shrink-0 border-r border-[#262622]" />
 
         {(() => {
           const titleCol = visibleCols.find((c) => c.id === 'title')
           if (!titleCol) return null
           return (
             <div
-              className="shrink-0 px-3 py-2 flex items-center justify-start"
+              className="shrink-0 px-3 py-2 flex items-center justify-start border-r border-[#262622]"
               style={{ width: titleCol.width }}
             >
               <span className="text-[#8A8A82] font-semibold tabular-nums">
@@ -68,7 +68,7 @@ export function SummaryRow({ tasks, columns, groupColor }: Props) {
         })()}
       </div>
 
-      {visibleCols.filter((c) => c.id !== 'title').map((col) => {
+      {visibleCols.filter((c) => c.id !== 'title').map((col, idx, arr) => {
         let content: React.ReactNode = null
 
         if (col.id === 'status') {
@@ -128,7 +128,7 @@ export function SummaryRow({ tasks, columns, groupColor }: Props) {
         return (
           <div
             key={col.id}
-            className="shrink-0 px-2 py-2 flex items-center justify-center"
+            className={`shrink-0 px-2 py-2 flex items-center justify-center${idx < arr.length - 1 ? ' border-r border-[#262622]' : ''}`}
             style={{ width: col.width }}
           >
             {content}

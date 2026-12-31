@@ -319,16 +319,16 @@ export function TaskRow({ task, subtasks, groupColor, columns }: Props) {
       <div
         ref={setDroppableRef}
         className={cn(
-          'flex items-stretch border-b border-[#242420] transition-colors group/row bg-[#141413] relative h-11',
-          'hover:bg-[#1C1C1A]',
-          expanded && 'bg-[#181816]',
+          'flex items-stretch border-b border-[#242420] transition-colors group/row bg-[#1A1A18] relative h-11',
+          'hover:bg-[#21211E]',
+          expanded && 'bg-[#1E1E1B]',
           isOver && 'ring-1 ring-[#D97706] ring-inset bg-[#D97706]/10'
         )}
       >
         <div className={cn(
           'md:sticky md:left-0 md:z-10 flex items-stretch',
-          'bg-[#141413] group-hover/row:bg-[#1C1C1A]',
-          expanded && 'bg-[#181816]',
+          'bg-[#1A1A18] group-hover/row:bg-[#21211E]',
+          expanded && 'bg-[#1E1E1B]',
           isOver && 'bg-[#D97706]/10'
         )}>
           <div
@@ -344,7 +344,7 @@ export function TaskRow({ task, subtasks, groupColor, columns }: Props) {
             <GripVertical size={14} />
           </div>
 
-          <div className="flex items-center justify-center shrink-0" style={{ width: CHECKBOX_W }}>
+          <div className="flex items-center justify-center shrink-0 border-r border-[#262622]" style={{ width: CHECKBOX_W }}>
             <input
               type="checkbox"
               className="accent-[#D97706] cursor-pointer opacity-0 group-hover/row:opacity-100 transition-opacity"
@@ -352,7 +352,7 @@ export function TaskRow({ task, subtasks, groupColor, columns }: Props) {
           </div>
 
           <div
-            className="flex items-center gap-2 shrink-0 px-3 min-w-0 overflow-hidden"
+            className="flex items-center gap-2 shrink-0 px-3 min-w-0 overflow-hidden border-r border-[#262622]"
             style={{ width: visibleCols.find((c) => c.id === 'title')?.width ?? 300 }}
           >
             <button
@@ -498,11 +498,14 @@ export function TaskRow({ task, subtasks, groupColor, columns }: Props) {
           </div>
         </div>
 
-        {visibleCols.filter((c) => c.id !== 'title').map((col) => (
+        {visibleCols.filter((c) => c.id !== 'title').map((col, idx, arr) => (
           <div
             key={col.id}
             style={{ width: col.width }}
-            className="shrink-0 flex items-center justify-center px-1.5"
+            className={cn(
+              'shrink-0 flex items-center justify-center px-1.5',
+              idx < arr.length - 1 && 'border-r border-[#262622]'
+            )}
           >
             <div className="w-full h-full flex items-center justify-center">
               {renderCell(col)}

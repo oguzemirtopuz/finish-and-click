@@ -235,17 +235,17 @@ export function GroupRow({ group, tasks, allTasks }: Props) {
       </div>
 
       {!collapsed && (
-        <div className="w-fit inline-flex flex-col overflow-visible bg-transparent">
+        <div className="w-fit inline-flex flex-col overflow-visible bg-[#1A1A18] border border-[#2B2B27] rounded">
           {/* Sütun başlıkları */}
-          <div className="flex items-stretch text-[11px] font-medium text-[#8A8A82] border-b border-[#242420] bg-[#141413] select-none sticky top-0 z-30">
-            <div className="md:sticky md:left-0 md:z-10 flex items-stretch bg-[#141413]">
+          <div className="flex items-stretch text-[11px] font-medium text-[#A6A69E] border-b border-[#2B2B27] bg-[#21211E] rounded-t select-none sticky top-0 z-30">
+            <div className="md:sticky md:left-0 md:z-10 flex items-stretch bg-[#21211E] rounded-tl">
               <div style={{ width: STRIPE_W }} className="shrink-0 self-stretch" />
               <div style={{ width: GRIP_W }} className="shrink-0" />
-              <div style={{ width: CHECKBOX_W }} className="shrink-0" />
+              <div style={{ width: CHECKBOX_W }} className="shrink-0 border-r border-[#262622]" />
               {visibleCols.find((c) => c.id === 'title') && (
                 <div
                   style={{ width: visibleCols.find((c) => c.id === 'title')!.width }}
-                  className="shrink-0 py-2 flex items-center gap-1 px-3 justify-start text-left relative"
+                  className="shrink-0 py-2 flex items-center gap-1 px-3 justify-start text-left relative border-r border-[#262622]"
                 >
                   {visibleCols.find((c) => c.id === 'title')!.label}
                   <div
@@ -262,12 +262,13 @@ export function GroupRow({ group, tasks, allTasks }: Props) {
                 </div>
               )}
             </div>
-            {visibleCols.filter((c) => c.id !== 'title').map((col) => (
+            {visibleCols.filter((c) => c.id !== 'title').map((col, idx, arr) => (
               <div
                 key={col.id}
                 style={{ width: col.width }}
                 className={cn(
                   'shrink-0 py-2 flex items-center gap-1 px-2 group/resizer relative',
+                  idx < arr.length - 1 && 'border-r border-[#262622]',
                   col.id === 'title' ? 'justify-start text-left' : 'justify-center text-center'
                 )}
               >
@@ -285,12 +286,12 @@ export function GroupRow({ group, tasks, allTasks }: Props) {
                 </div>
               </div>
             ))}
-            <div style={{ width: STRIPE_W }} className="shrink-0 bg-transparent" />
+            <div style={{ width: STRIPE_W }} className="shrink-0 bg-transparent rounded-tr" />
           </div>
 
           <SortableContext items={rootTasks.map(t => t.id)} strategy={verticalListSortingStrategy}>
             {rootTasks.length === 0 && (
-              <div className="py-6 text-center text-xs text-[#8A8A82] border-b border-[#242420]">
+              <div className="py-6 text-center text-xs text-[#8A8A82] border-b border-[#242420] bg-[#1A1A18]">
                 No tasks in this group yet
               </div>
             )}
@@ -308,15 +309,15 @@ export function GroupRow({ group, tasks, allTasks }: Props) {
           <SummaryRow tasks={tasks} columns={columns} groupColor={group.color} />
 
           {/* Yeni görev ekleme satırı */}
-          <div className="border-b border-[#242420] bg-[#141413] flex items-stretch">
-            <div className="md:sticky md:left-0 md:z-10 flex items-stretch bg-[#141413]">
+          <div className="bg-[#1A1A18] rounded-b flex items-stretch">
+            <div className="md:sticky md:left-0 md:z-10 flex items-stretch bg-[#1A1A18] rounded-bl">
               <div style={{ width: STRIPE_W }} className="shrink-0 self-stretch" />
               <div style={{ width: GRIP_W }} className="shrink-0" />
-              <div style={{ width: CHECKBOX_W }} className="shrink-0" />
+              <div style={{ width: CHECKBOX_W }} className="shrink-0 border-r border-[#262622]" />
             </div>
 
             {adding ? (
-              <div className="flex items-center gap-2 flex-1 px-3 py-2 bg-[#1C1C1A]">
+              <div className="flex items-center gap-2 flex-1 px-3 py-2 bg-[#21211E] rounded-br">
                 <input
                   autoFocus
                   value={newTitle}
@@ -334,7 +335,7 @@ export function GroupRow({ group, tasks, allTasks }: Props) {
             ) : (
               <button
                 onClick={() => setAdding(true)}
-                className="flex items-center gap-1.5 flex-1 px-3 py-2.5 text-[12.5px] text-[#8A8A82] hover:text-[#EDEDEA] hover:bg-[#1C1C1A] transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 flex-1 px-3 py-2.5 text-[12.5px] text-[#8A8A82] hover:text-[#EDEDEA] hover:bg-[#21211E] transition-colors cursor-pointer rounded-br"
               >
                 <Plus size={13} />
                 Add item

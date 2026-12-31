@@ -165,8 +165,8 @@ export function SubTaskRow({ task, isLast }: Props) {
 
   return (
     <div ref={setNodeRef} style={style} {...attributes}>
-      <div className="flex items-stretch border-b border-[#242420] bg-[#181816] hover:bg-[#1C1C1A] transition-colors group/subtask relative h-9">
-        <div className="md:sticky md:left-0 md:z-10 flex items-stretch bg-[#181816] group-hover/subtask:bg-[#1C1C1A]">
+      <div className="flex items-stretch border-b border-[#242420] bg-[#161614] hover:bg-[#21211E] transition-colors group/subtask relative h-9">
+        <div className="md:sticky md:left-0 md:z-10 flex items-stretch bg-[#161614] group-hover/subtask:bg-[#21211E]">
           <div style={{ width: STRIPE_W }} className="shrink-0 bg-transparent" />
 
           <div
@@ -177,7 +177,7 @@ export function SubTaskRow({ task, isLast }: Props) {
             <GripVertical size={13} />
           </div>
 
-          <div className="relative shrink-0" style={{ width: CHECKBOX_W }}>
+          <div className="relative shrink-0 border-r border-[#262622]" style={{ width: CHECKBOX_W }}>
             <div className="absolute left-[50%] top-0 w-px bg-[#2B2B27]" style={{ height: isLast ? '50%' : '100%' }} />
             <div className="absolute left-[50%] top-[50%] h-px bg-[#2B2B27]" style={{ width: '50%' }} />
             <div className="absolute inset-0 flex items-center justify-end pr-1">
@@ -190,7 +190,7 @@ export function SubTaskRow({ task, isLast }: Props) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 px-3 min-w-0 overflow-hidden" style={{ width: titleWidth }}>
+          <div className="flex items-center gap-2 shrink-0 px-3 min-w-0 overflow-hidden border-r border-[#262622]" style={{ width: titleWidth }}>
             {editingTitle ? (
               <input
                 autoFocus
@@ -306,7 +306,7 @@ export function SubTaskRow({ task, isLast }: Props) {
           </div>
         </div>
 
-        {columns.filter((c) => c.visible && c.id !== 'title').map((col) => {
+        {columns.filter((c) => c.visible && c.id !== 'title').map((col, idx, arr) => {
           let content = null
           if (col.id === 'status') content = (
             <StatusCell
@@ -336,7 +336,10 @@ export function SubTaskRow({ task, isLast }: Props) {
             <div
               key={col.id}
               style={{ width: col.width }}
-              className="shrink-0 flex items-center justify-center px-1.5"
+              className={cn(
+                'shrink-0 flex items-center justify-center px-1.5',
+                idx < arr.length - 1 && 'border-r border-[#262622]'
+              )}
             >
               <div className="w-full h-full flex items-center justify-center">
                 {content}
