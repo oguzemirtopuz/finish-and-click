@@ -146,6 +146,11 @@ DROP POLICY IF EXISTS "Members - Insert" ON public.workspace_members;
 CREATE POLICY "Members - Insert" ON public.workspace_members FOR INSERT WITH CHECK (
   workspace_id IN (SELECT id FROM public.workspaces WHERE owner_id = auth.uid())
 );
+DROP POLICY IF EXISTS "Members - Delete" ON public.workspace_members;
+CREATE POLICY "Members - Delete" ON public.workspace_members FOR DELETE USING (
+  workspace_id IN (SELECT id FROM public.workspaces WHERE owner_id = auth.uid())
+  AND user_id != auth.uid()
+);
 
 ALTER TABLE public.workspace_invites ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Invites - All" ON public.workspace_invites;
@@ -229,11 +234,42 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
+-- Çalışma alanından üye çıkarma (Sadece workspace sahibi kullanabilir)
+CREATE OR REPLACE FUNCTION public.remove_workspace_member(p_workspace_id UUID, p_user_id UUID)
+RETURNS json AS $$
+DECLARE
+  v_owner_id UUID;
+  v_deleted_count INTEGER;
+BEGIN
+  SELECT owner_id INTO v_owner_id FROM public.workspaces WHERE id = p_workspace_id;
+  IF v_owner_id IS NULL THEN
+    RAISE EXCEPTION 'Çalışma alanı bulunamadı!';
+  END IF;
+  IF v_owner_id != auth.uid() THEN
+    RAISE EXCEPTION 'Bu çalışma alanından üye çıkarma yetkiniz yok!';
+  END IF;
+  IF p_user_id = v_owner_id THEN
+    RAISE EXCEPTION 'Çalışma alanı sahibi çıkarılamaz!';
+  END IF;
+
+  DELETE FROM public.workspace_members
+  WHERE workspace_id = p_workspace_id AND user_id = p_user_id;
+
+  GET DIAGNOSTICS v_deleted_count = ROW_COUNT;
+
+  IF v_deleted_count = 0 THEN
+    RETURN json_build_object('success', false, 'message', 'Üye bu çalışma alanında bulunamadı.');
+  END IF;
+
+  RETURN json_build_object('success', true, 'message', 'Üye çalışma alanından çıkarıldı.');
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
 
 -- ==============================================================================
 -- 6. SCHEMA RELOAD & TASKS CREATED_BY
 -- ==============================================================================
 ALTER TABLE public.tasks ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES public.profiles(id);
 
-NOTIFY pgrst, reload schema;
+NOTIFY pgrst, 'reload schema';
 

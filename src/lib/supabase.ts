@@ -543,6 +543,114 @@ export async function fetchWorkspaceMembers(workspaceId: string): Promise<Profil
   return [...Array.from(profileMap.values()), ...contactList]
 }
 
+export interface WorkspaceMemberInfo {
+  userId: string
+  email: string
+  fullName: string | null
+  isOwner: boolean
+}
+
+/** Çalışma alanının gerçek üyelerini (owner + workspace_members) döndürür */
+export async function fetchWorkspaceMembersList(
+  workspaceId: string,
+  ownerId?: string | null
+): Promise<WorkspaceMemberInfo[]> {
+  let resolvedOwnerId = ownerId ?? null
+  if (!resolvedOwnerId) {
+    const { data: wsData } = await supabase
+      .from('workspaces')
+      .select('owner_id')
+      .eq('id', workspaceId)
+      .maybeSingle()
+    resolvedOwnerId = wsData?.owner_id ?? null
+  }
+
+  const { data: memberRows, error: memberErr } = await supabase
+    .from('workspace_members')
+    .select('user_id')
+    .eq('workspace_id', workspaceId)
+
+  if (memberErr) {
+    throw memberErr
+  }
+
+  const userIds = new Set<string>()
+  if (resolvedOwnerId) userIds.add(resolvedOwnerId)
+  for (const row of memberRows ?? []) {
+    if (row.user_id) userIds.add(row.user_id)
+  }
+
+  if (userIds.size === 0) return []
+
+  const idList = Array.from(userIds)
+  const profileMap = new Map<string, { email: string; fullName: string | null }>()
+
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, email, full_name')
+    .in('id', idList)
+
+  for (const p of profiles ?? []) {
+    if (p.id && p.email) {
+      profileMap.set(p.id, { email: p.email, fullName: p.full_name ?? null })
+    }
+  }
+
+  // Profiles tablosunda e-postası eksik olan kayıtlar için users tablosundan tamamla
+  const missingIds = idList.filter((id) => !profileMap.has(id))
+  if (missingIds.length > 0) {
+    const { data: users } = await supabase
+      .from('users')
+      .select('id, auth_id, email, name')
+      .or(`id.in.(${missingIds.join(',')}),auth_id.in.(${missingIds.join(',')})`)
+
+    for (const u of users ?? []) {
+      const key = u.auth_id || u.id
+      if (key && u.email && !profileMap.has(key)) {
+        profileMap.set(key, { email: u.email, fullName: u.name ?? null })
+      }
+    }
+  }
+
+  const members: WorkspaceMemberInfo[] = idList.map((id) => {
+    const profile = profileMap.get(id)
+    return {
+      userId: id,
+      email: profile?.email || 'Bilinmeyen kullanıcı',
+      fullName: profile?.fullName ?? null,
+      isOwner: id === resolvedOwnerId,
+    }
+  })
+
+  // Sahibi (owner) listenin en üstünde tut
+  return members.sort((a, b) => Number(b.isOwner) - Number(a.isOwner))
+}
+
+/** Çalışma alanından bir üyeyi çıkarır (Sadece owner yetkisiyle çalışır) */
+export async function removeWorkspaceMember(workspaceId: string, userId: string): Promise<string> {
+  const { data, error } = await supabase.rpc('remove_workspace_member', {
+    p_workspace_id: workspaceId,
+    p_user_id: userId,
+  })
+
+  if (error) {
+    const msg = error.message?.toLowerCase() || ''
+    if (msg.includes('remove_workspace_member') && (msg.includes('does not exist') || msg.includes('schema cache'))) {
+      throw new Error(
+        'Üye çıkarma fonksiyonu veritabanında henüz kurulmamış. supabase_member_removal.sql dosyasını Supabase SQL Editor içinde çalıştırın.'
+      )
+    }
+    throw error
+  }
+
+  const result = data as { success?: boolean; message?: string } | null
+  if (result && result.success === false) {
+    throw new Error(result.message || 'Üye çıkarılamadı.')
+  }
+
+  return result?.message || 'Üye çalışma alanından çıkarıldı.'
+}
+
 /** Add a manual assignee contact
  *
  * DB Requirement (run once in Supabase):
