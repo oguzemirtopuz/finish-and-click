@@ -50,4 +50,4 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- PostgREST şema önbelleğini yenile
-NOTIFY pgrst, reload schema;
+NOTIFY pgrst, 'reload schema';

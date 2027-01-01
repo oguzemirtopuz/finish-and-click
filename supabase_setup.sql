@@ -271,5 +271,5 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 -- ==============================================================================
 ALTER TABLE public.tasks ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES public.profiles(id);
 
-NOTIFY pgrst, reload schema;
+NOTIFY pgrst, 'reload schema';
 
