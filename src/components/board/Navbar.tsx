@@ -177,7 +177,11 @@ export function Navbar() {
       </div>
 
       {inviteModalOpen && activeWorkspace && (
-        <InviteModal workspaceId={activeWorkspace.id} onClose={() => setInviteModalOpen(false)} />
+        <InviteModal
+          workspaceId={activeWorkspace.id}
+          ownerId={activeWorkspace.owner_id}
+          onClose={() => setInviteModalOpen(false)}
+        />
       )}
     </header>
   )
