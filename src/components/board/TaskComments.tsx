@@ -235,13 +235,30 @@ export function TaskComments({ task, onClearLegacyNotes }: Props) {
             {initials}
           </div>
           <div className="flex-1 bg-[#1C1C1A] p-3 rounded border border-[#2B2B27] relative">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-xs font-semibold text-[#EDEDEA]">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <span className="text-xs font-semibold text-[#EDEDEA] truncate">
                 {comment.user_email?.split('@')[0] || 'User'}
               </span>
-              <span className="text-[11px] text-[#8A8A82] tabular-nums">
-                {new Date(comment.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
-              </span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className="text-[11px] text-[#8A8A82] tabular-nums">
+                  {new Date(comment.created_at).toLocaleTimeString('tr-TR', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false,
+                  })}
+                </span>
+                {currentUserId === comment.user_id && (
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(comment.id)}
+                    className="p-0.5 text-[#8A8A82] hover:text-[#F2A6A0] opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity cursor-pointer"
+                    title="Delete Comment"
+                    aria-label="Delete comment"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                )}
+              </div>
             </div>
 
             {comment.content && (
@@ -337,16 +354,6 @@ export function TaskComments({ task, onClearLegacyNotes }: Props) {
               >
                 <CornerDownRight size={12} />
                 Reply
-              </button>
-            )}
-
-            {currentUserId === comment.user_id && (
-              <button
-                onClick={() => handleDelete(comment.id)}
-                className="absolute top-3 right-3 text-[#8A8A82] hover:text-[#F2A6A0] opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                title="Delete Comment"
-              >
-                <Trash2 size={13} />
               </button>
             )}
           </div>
