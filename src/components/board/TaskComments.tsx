@@ -1,8 +1,20 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { supabase, fetchTaskComments, insertTaskComment, uploadCommentImage, deleteTaskComment, deleteAllTaskComments } from '../../lib/supabase'
+import {
+  supabase,
+  fetchTaskComments,
+  insertTaskComment,
+  uploadCommentAttachment,
+  deleteTaskComment,
+  deleteAllTaskComments,
+  isSupportedCommentAttachment,
+  isPdfAttachmentUrl,
+  getAttachmentFileName,
+  downloadCommentAttachment,
+  MAX_COMMENT_ATTACHMENT_SIZE,
+} from '../../lib/supabase'
 import type { Task, TaskComment } from '../../types/db'
-import { MessageSquare, Image as ImageIcon, Send, CornerDownRight, X, Loader2, Trash2, ArchiveRestore } from 'lucide-react'
+import { MessageSquare, Paperclip, Send, CornerDownRight, X, Loader2, Trash2, ArchiveRestore, FileText, Download, ExternalLink } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '../../lib/utils'
 import { useBoardStore } from '../../lib/store'
@@ -20,6 +32,7 @@ export function TaskComments({ task, onClearLegacyNotes }: Props) {
   const [content, setContent] = useState('')
   const [replyTo, setReplyTo] = useState<TaskComment | null>(null)
   const [uploading, setUploading] = useState(false)
+  const [downloadingUrl, setDownloadingUrl] = useState<string | null>(null)
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null)
   
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -143,60 +156,67 @@ export function TaskComments({ task, onClearLegacyNotes }: Props) {
     }
   }
 
-  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
+  // Seçilen, bırakılan veya yapıştırılan görsel/PDF dosyasını doğrular ve yükler
+  const uploadAttachmentFile = async (file: File) => {
+    if (!isSupportedCommentAttachment(file)) {
+      toast.error('Only image files and PDF documents are supported.')
+      return
+    }
 
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('File size must be less than 5 MB.')
+    if (file.size > MAX_COMMENT_ATTACHMENT_SIZE) {
+      toast.error('File size must be less than 10 MB.')
       return
     }
 
     try {
       setUploading(true)
-      const url = await uploadCommentImage(file)
+      const url = await uploadCommentAttachment(file)
       await handleSend(url)
-    } catch (err: any) {
-      toast.error('Failed to load image: ' + err.message)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Unknown error'
+      toast.error('Failed to upload file: ' + message)
     } finally {
       setUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ''
     }
   }
 
+  // Dosyayı PC ve mobilde güvenli şekilde indirir
+  const handleDownload = async (url: string) => {
+    const fileName = getAttachmentFileName(url)
+    try {
+      setDownloadingUrl(url)
+      await downloadCommentAttachment(url, fileName)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Unknown error'
+      toast.error('Failed to download file: ' + message)
+    } finally {
+      setDownloadingUrl(null)
+    }
+  }
+
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    await uploadAttachmentFile(file)
+  }
+
   const handleDrop = async (e: React.DragEvent) => {
     e.preventDefault()
     const file = e.dataTransfer.files?.[0]
-    if (!file || !file.type.startsWith('image/')) return
-
-    try {
-      setUploading(true)
-      const url = await uploadCommentImage(file)
-      await handleSend(url)
-    } catch (err: any) {
-      toast.error('Failed to load image: ' + err.message)
-    } finally {
-      setUploading(false)
-    }
+    if (!file) return
+    await uploadAttachmentFile(file)
   }
 
   const handlePaste = async (e: React.ClipboardEvent) => {
     const items = e.clipboardData.items
 
     for (let i = 0; i < items.length; i++) {
-      if (items[i].type.indexOf('image') !== -1) {
-        const file = items[i].getAsFile()
+      const item = items[i]
+      if (item.kind === 'file' && (item.type.startsWith('image/') || item.type === 'application/pdf')) {
+        const file = item.getAsFile()
         if (!file) continue
-
-        try {
-          setUploading(true)
-          const url = await uploadCommentImage(file)
-          await handleSend(url)
-        } catch (err: any) {
-          toast.error('Failed to load image: ' + err.message)
-        } finally {
-          setUploading(false)
-        }
+        await uploadAttachmentFile(file)
       }
     }
   }
@@ -231,14 +251,80 @@ export function TaskComments({ task, onClearLegacyNotes }: Props) {
             )}
 
             {comment.image_url && (
-              <div className="mt-2 rounded overflow-hidden border border-[#2B2B27] inline-block">
-                <img
-                  src={comment.image_url}
-                  alt="Added image"
-                  className="max-w-full max-h-[200px] object-cover cursor-zoom-in hover:opacity-90 transition-opacity"
-                  onClick={() => setLightboxUrl(comment.image_url!)}
-                />
-              </div>
+              isPdfAttachmentUrl(comment.image_url) ? (
+                <div className="mt-2 flex items-center justify-between gap-2.5 bg-[#141413] border border-[#2B2B27] rounded px-3 py-2.5 max-w-full">
+                  <a
+                    href={comment.image_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2.5 min-w-0 flex-1 group/pdf"
+                    title="Open PDF in new tab"
+                  >
+                    <div className="w-8 h-8 rounded bg-[#D97706]/15 border border-[#D97706]/30 flex items-center justify-center shrink-0 text-[#D97706]">
+                      <FileText size={16} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-medium text-[#EDEDEA] truncate group-hover/pdf:text-[#D97706] transition-colors">
+                        {getAttachmentFileName(comment.image_url)}
+                      </p>
+                      <p className="text-[10px] text-[#8A8A82]">PDF Document</p>
+                    </div>
+                  </a>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <a
+                      href={comment.image_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-1.5 text-[#A6A69E] hover:text-[#EDEDEA] hover:bg-[#232320] rounded transition-colors"
+                      title="Open PDF"
+                      aria-label="Open PDF"
+                    >
+                      <ExternalLink size={14} />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => handleDownload(comment.image_url!)}
+                      disabled={downloadingUrl === comment.image_url}
+                      className="flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-[#EDEDEA] bg-[#232320] border border-[#2B2B27] hover:border-[#D97706] rounded transition-colors disabled:opacity-50 cursor-pointer"
+                      title="Download PDF"
+                      aria-label="Download PDF"
+                    >
+                      {downloadingUrl === comment.image_url ? (
+                        <Loader2 size={13} className="animate-spin" />
+                      ) : (
+                        <Download size={13} />
+                      )}
+                      <span className="hidden sm:inline">Download</span>
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-2 rounded overflow-hidden border border-[#2B2B27] inline-block relative group/img">
+                  <img
+                    src={comment.image_url}
+                    alt="Added image"
+                    className="max-w-full max-h-[200px] object-cover cursor-zoom-in hover:opacity-90 transition-opacity"
+                    onClick={() => setLightboxUrl(comment.image_url!)}
+                  />
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleDownload(comment.image_url!)
+                    }}
+                    disabled={downloadingUrl === comment.image_url}
+                    className="absolute bottom-1.5 right-1.5 p-1.5 bg-[#141413]/85 text-[#EDEDEA] border border-[#2B2B27] hover:border-[#D97706] rounded transition-opacity opacity-90 sm:opacity-0 sm:group-hover/img:opacity-100 cursor-pointer disabled:opacity-50"
+                    title="Download image"
+                    aria-label="Download image"
+                  >
+                    {downloadingUrl === comment.image_url ? (
+                      <Loader2 size={13} className="animate-spin" />
+                    ) : (
+                      <Download size={13} />
+                    )}
+                  </button>
+                </div>
+              )
             )}
 
             {!isReply && (
@@ -284,13 +370,28 @@ export function TaskComments({ task, onClearLegacyNotes }: Props) {
           style={{ zIndex: 99999 }}
           onClick={() => setLightboxUrl(null)}
         >
-          <button
-            className="absolute top-5 right-5 text-[#EDEDEA] bg-[#1C1C1A] border border-[#2B2B27] hover:bg-[#232320] rounded p-2 transition-colors cursor-pointer"
-            onClick={() => setLightboxUrl(null)}
-            title="Close (ESC)"
-          >
-            <X size={20} />
-          </button>
+          <div className="absolute top-5 right-5 flex items-center gap-2">
+            <button
+              type="button"
+              className="text-[#EDEDEA] bg-[#1C1C1A] border border-[#2B2B27] hover:border-[#D97706] rounded p-2 transition-colors cursor-pointer disabled:opacity-50"
+              onClick={(e) => {
+                e.stopPropagation()
+                handleDownload(lightboxUrl)
+              }}
+              disabled={downloadingUrl === lightboxUrl}
+              title="Download"
+              aria-label="Download attachment"
+            >
+              {downloadingUrl === lightboxUrl ? <Loader2 size={20} className="animate-spin" /> : <Download size={20} />}
+            </button>
+            <button
+              className="text-[#EDEDEA] bg-[#1C1C1A] border border-[#2B2B27] hover:bg-[#232320] rounded p-2 transition-colors cursor-pointer"
+              onClick={() => setLightboxUrl(null)}
+              title="Close (ESC)"
+            >
+              <X size={20} />
+            </button>
+          </div>
           <img
             src={lightboxUrl}
             alt="Full-size image"
@@ -384,7 +485,7 @@ export function TaskComments({ task, onClearLegacyNotes }: Props) {
               }
             }}
             onPaste={handlePaste}
-            placeholder="Type your comment, drag or paste an image..."
+            placeholder="Type your comment, drag or paste an image/PDF..."
             className="w-full bg-transparent text-[13px] text-[#EDEDEA] placeholder:text-[#8A8A82] outline-none resize-none min-h-[60px]"
           />
 
@@ -392,7 +493,7 @@ export function TaskComments({ task, onClearLegacyNotes }: Props) {
             <div className="flex items-center gap-2">
               <input
                 type="file"
-                accept="image/*"
+                accept="image/*,application/pdf,.pdf"
                 className="hidden"
                 ref={fileInputRef}
                 onChange={handleFileSelect}
@@ -401,11 +502,12 @@ export function TaskComments({ task, onClearLegacyNotes }: Props) {
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
                 className="p-1.5 text-[#A6A69E] hover:text-[#EDEDEA] hover:bg-[#232320] rounded transition-colors disabled:opacity-50 cursor-pointer"
-                title="Add Image"
+                title="Add Image or PDF (max 10 MB)"
+                aria-label="Add image or PDF"
               >
-                {uploading ? <Loader2 size={15} className="animate-spin" /> : <ImageIcon size={15} />}
+                {uploading ? <Loader2 size={15} className="animate-spin" /> : <Paperclip size={15} />}
               </button>
-              <span className="text-[11px] text-[#8A8A82] hidden sm:inline-block">or drag and drop</span>
+              <span className="text-[11px] text-[#8A8A82] hidden sm:inline-block">Image or PDF (max 10 MB)</span>
             </div>
 
             <button

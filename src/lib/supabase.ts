@@ -680,16 +680,92 @@ export async function insertTaskComment(comment: Omit<TaskComment, 'id' | 'creat
   } as TaskComment
 }
 
-export async function uploadCommentImage(file: File): Promise<string> {
-  const fileExt = file.name.split('.').pop()
-  const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`
-  const filePath = `comment-images/${fileName}`
+/** Yorum eki için maksimum dosya boyutu (10 MB) */
+export const MAX_COMMENT_ATTACHMENT_SIZE = 10 * 1024 * 1024
+
+/** Dosyanın desteklenen bir görsel veya PDF olup olmadığını kontrol eder */
+export function isSupportedCommentAttachment(file: File): boolean {
+  if (file.type.startsWith('image/') || file.type === 'application/pdf') {
+    return true
+  }
+  // Bazı mobil tarayıcılarda PDF için MIME tipi boş gelebilir; uzantıdan doğrula
+  return file.name.toLowerCase().endsWith('.pdf')
+}
+
+/** Verilen URL'in PDF dosyasına ait olup olmadığını kontrol eder */
+export function isPdfAttachmentUrl(url: string): boolean {
+  try {
+    const cleanUrl = url.split('?')[0].split('#')[0].toLowerCase()
+    return cleanUrl.endsWith('.pdf')
+  } catch {
+    return false
+  }
+}
+
+/** URL'den kullanıcı dostu dosya adı çıkarır */
+export function getAttachmentFileName(url: string): string {
+  try {
+    const pathname = new URL(url).pathname
+    const rawName = decodeURIComponent(pathname.split('/').pop() || 'dosya.pdf')
+    // Otomatik eklenen _<timestamp> sonekini temizleyip okunaklı ad döndür
+    const cleaned = rawName.replace(/_\d{10,}(?=\.[^.]+$)/, '')
+    return cleaned || 'dosya.pdf'
+  } catch {
+    const fallback = url.split('?')[0].split('/').pop() || 'dosya.pdf'
+    return decodeURIComponent(fallback)
+  }
+}
+
+/** Dosya adını Storage yolu için güvenli hâle getirir */
+function sanitizeStorageFileName(fileName: string): string {
+  const lastDot = fileName.lastIndexOf('.')
+  const baseName = lastDot > 0 ? fileName.slice(0, lastDot) : fileName
+  const ext = lastDot > 0 ? fileName.slice(lastDot + 1).toLowerCase() : ''
+
+  const safeBase = baseName
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9-_]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60) || 'dosya'
+
+  const timestamp = Date.now()
+  return ext ? `${safeBase}_${timestamp}.${ext}` : `${safeBase}_${timestamp}`
+}
+
+/** Yorum eki (görsel veya PDF) yükler ve public URL döndürür */
+export async function uploadCommentAttachment(file: File): Promise<string> {
+  if (!isSupportedCommentAttachment(file)) {
+    throw new Error('Sadece görsel dosyaları ve PDF desteklenir.')
+  }
+
+  if (file.size > MAX_COMMENT_ATTACHMENT_SIZE) {
+    throw new Error('Dosya boyutu 10 MB sınırını aşamaz.')
+  }
+
+  const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
+  const fileName = sanitizeStorageFileName(file.name)
+  const folder = isPdf ? 'comment-files' : 'comment-images'
+  const filePath = `${folder}/${fileName}`
+  const contentType = isPdf ? 'application/pdf' : (file.type || undefined)
 
   const { error: uploadError } = await supabase.storage
     .from('task-attachments')
-    .upload(filePath, file)
+    .upload(filePath, file, {
+      contentType,
+      upsert: false,
+    })
 
   if (uploadError) {
+    const msg = uploadError.message?.toLowerCase() || ''
+    if (msg.includes('mime') || msg.includes('not supported') || msg.includes('invalid')) {
+      throw new Error(
+        'PDF yükleme Supabase Storage bucket ayarlarında kısıtlı görünüyor. task-attachments bucket ayarlarına "application/pdf" MIME tipini ekleyin.'
+      )
+    }
+    if (msg.includes('size') || msg.includes('large') || msg.includes('limit')) {
+      throw new Error('Dosya boyutu Supabase Storage bucket limitini aşıyor (hedef limit: 10 MB).')
+    }
     throw uploadError
   }
 
@@ -698,6 +774,41 @@ export async function uploadCommentImage(file: File): Promise<string> {
     .getPublicUrl(filePath)
 
   return data.publicUrl
+}
+
+/** Geriye uyumluluk için korunmuş yükleme sarmalayıcısı */
+export async function uploadCommentImage(file: File): Promise<string> {
+  return uploadCommentAttachment(file)
+}
+
+/** Görsel veya PDF ekini PC ve mobil cihazlarda güvenle indirir */
+export async function downloadCommentAttachment(url: string, fallbackName?: string): Promise<void> {
+  const fileName = fallbackName || getAttachmentFileName(url)
+
+  try {
+    const response = await fetch(url)
+    if (!response.ok) {
+      throw new Error(`Dosya indirilemedi (${response.status})`)
+    }
+    const blob = await response.blob()
+    const blobUrl = URL.createObjectURL(blob)
+
+    const link = document.createElement('a')
+    link.href = blobUrl
+    link.download = fileName
+    link.style.display = 'none'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    // Tarayıcının indirmeyi başlatabilmesi için blob URL'ini kısa süre sonra serbest bırak
+    window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1500)
+  } catch {
+    // Fallback: CORS veya mobil tarayıcı kısıtında Supabase download parametresiyle yeni sekmede aç
+    const separator = url.includes('?') ? '&' : '?'
+    const downloadUrl = `${url}${separator}download=${encodeURIComponent(fileName)}`
+    window.open(downloadUrl, '_blank', 'noopener,noreferrer')
+  }
 }
 
 export async function deleteTaskComment(commentId: string): Promise<void> {
